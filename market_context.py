@@ -112,6 +112,11 @@ def _fetch(tickers: list[str], period: str = "6mo"):
                          auto_adjust=True)["Close"]
         if hasattr(df, "to_frame"):
             df = df.to_frame() if len(tickers) == 1 else df
+        try:                       # N117: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            df = _mt.clip_future_bars(df)
+        except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+            pass
         return df.dropna(how="all")
     except Exception as e:
         print(f"[market_context] fetch failed: {e}")
@@ -458,6 +463,20 @@ def selftest() -> dict:
     if _pct(s, 63) is None:
         failures.append("6mo series (126 bars) must produce a 3M return")
 
+    # N117 (2026-11-29, 23/5 trading): a daily bar for a session that has not opened is never read
+    try:
+        import market_time as _mt117
+        if hasattr(_mt117, "future_bar_probe"):
+            _r117 = _mt117.future_bar_probe(lambda: _fetch(["SPY"]))
+            _r117 = _r117[0] if isinstance(_r117, tuple) else _r117
+            _v117 = next(iter(_r117.values())) if isinstance(_r117, dict) and _r117 else _r117
+            _c117 = _v117["Close"] if hasattr(_v117, "columns") and "Close" in _v117.columns else _v117
+            if hasattr(_c117, "columns"):
+                _c117 = _c117.iloc[:, 0]
+            if _c117 is None or not len(_c117) or str(_c117.dropna().index[-1])[:10] != "2026-12-07":
+                failures.append("N117: _fetch must drop a bar for a session that has not opened")
+    except ImportError:
+        pass
     return {"ok": not failures, "failures": failures,
             "calm_day_alerts": len(alerts(calm_ctx, calm_sig)),
             "crisis_day_alerts": len(got)}

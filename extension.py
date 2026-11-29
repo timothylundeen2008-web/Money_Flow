@@ -445,6 +445,11 @@ def fetch_ohlcv(tickers: tuple) -> dict:
     import yfinance as yf
     raw = yf.download(list(tickers), period="500d", interval="1d", auto_adjust=True,
                       progress=False, threads=True, timeout=20, group_by="ticker")
+    try:                       # N117: no bar for a session that has not opened (23/5 trading)
+        import market_time as _mt
+        raw = _mt.clip_future_bars(raw)
+    except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+        pass
     out = {}
     if raw is None or raw.empty:
         return out
@@ -744,6 +749,20 @@ def selftest() -> dict:
         pass
     if parse_regime_log("garbage")["key"] is not None:
         f.append("bad regime log must return key=None")
+    # N117 (2026-11-29, 23/5 trading): a daily bar for a session that has not opened is never read
+    try:
+        import market_time as _mt117
+        if hasattr(_mt117, "future_bar_probe"):
+            _r117 = _mt117.future_bar_probe(lambda: fetch_ohlcv(("SPY", "QQQ")))
+            _r117 = _r117[0] if isinstance(_r117, tuple) else _r117
+            _v117 = next(iter(_r117.values())) if isinstance(_r117, dict) and _r117 else _r117
+            _c117 = _v117["Close"] if hasattr(_v117, "columns") and "Close" in _v117.columns else _v117
+            if hasattr(_c117, "columns"):
+                _c117 = _c117.iloc[:, 0]
+            if _c117 is None or not len(_c117) or str(_c117.dropna().index[-1])[:10] != "2026-12-07":
+                f.append("N117: fetch_ohlcv must drop a bar for a session that has not opened")
+    except ImportError:
+        pass
     return {"ok": not f, "failures": f}
 
 

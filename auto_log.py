@@ -185,6 +185,12 @@ def run_daily(fred_key: str = "", force: bool = False) -> dict:
     def _vix():
         import yfinance as yf
         h = yf.Ticker("^VIX").history(period="5d")
+        try:                       # N117: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            h = _mt.clip_future_bars(h)
+        except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+            pass
+
         return {"vix": round(float(h["Close"].iloc[-1]), 2)} if not h.empty else {}
     row.update(_try(_vix, "Step 2 VIX", errors) or {})
 

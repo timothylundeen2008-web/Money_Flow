@@ -499,7 +499,13 @@ def _inline_fetch_prices(ticker: str, period: str = "1y") -> pd.Series:
         if isinstance(obj, pd.DataFrame):
             # single column -> squeeze to Series; multi -> take first column
             obj = obj.iloc[:, 0] if obj.shape[1] >= 1 else pd.Series(dtype=float)
-        return pd.Series(obj).astype(float).dropna()
+        out = pd.Series(obj).astype(float).dropna()
+        try:                       # 2026-11-29: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            out = _mt.clip_future_bars(out)
+        except ImportError:
+            pass
+        return out
     except Exception:
         return pd.Series(dtype=float)
 
@@ -1670,6 +1676,11 @@ def prior_regime_from_disk(paths: tuple = PRIOR_SOURCES) -> Optional[str]:
                 continue
             if p.endswith(".csv"):
                 df = pd.read_csv(p)
+                try:                       # 2026-11-29: a non-session "daily" row is never the prior
+                    import market_time as _mtp
+                    df = _mtp.drop_non_sessions(df)
+                except ImportError:
+                    pass
                 if "regime" not in df.columns or df.empty:
                     continue
                 if "et_date" in df.columns:
@@ -2093,6 +2104,16 @@ def selftest() -> dict:
             fails.append("prior regime must come from the newest daily-log row")
         if prior_regime_from_disk((_os.path.join(_d, "missing.csv"),)) is not None:
             fails.append("a missing prior source must return None, not raise")
+    # 2026-11-29 (23/5 trading): a daily bar for a session that has not opened is never read
+    try:
+        import market_time as _mt
+        if hasattr(_mt, "future_bar_probe"):
+            _s = _mt.future_bar_probe(lambda: _inline_fetch_prices("SPY"))
+            if not len(_s) or _s.index[-1].date().isoformat() != "2026-12-07":
+                fails.append(f"_inline_fetch_prices must drop a bar for a session not yet opened: "
+                             f"{_s.index[-1] if len(_s) else 'empty'}")
+    except ImportError:
+        pass
     return {"ok": not fails, "failures": fails, "targets_restrictive_tightening": tw}
 
 

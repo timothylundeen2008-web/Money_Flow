@@ -132,6 +132,11 @@ def _fetch_yfinance(tickers: list[str]) -> pd.DataFrame | None:
             threads=True,
             timeout=20,
         )
+        try:                       # N117: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            raw = _mt.clip_future_bars(raw)
+        except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+            pass
         if raw.empty:
             return None
         # Handle both single and multi-ticker return shapes
@@ -173,6 +178,11 @@ def _fetch_stooq_single(ticker: str) -> pd.Series | None:
         from io import StringIO
         df = pd.read_csv(StringIO(r.text), parse_dates=["Date"])
         df = df.sort_values("Date").set_index("Date")
+        try:                       # N117: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            df = _mt.clip_future_bars(df)
+        except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+            pass
         if "Close" not in df.columns:
             return None
         s = df["Close"].dropna()

@@ -85,11 +85,22 @@ _UA = {"User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
 # ── helpers ─────────────────────────────────────────────────────────────────
 
 def _today() -> date:
+    """The date input ages are measured from. A late scheduled log run (after midnight) passes its
+    session in LOG_SESSION_DATE (N96): ages count from that session, not the next calendar day."""
     try:
         import market_time as mt
-        return mt.et_date()
+        t = mt.et_date()
     except Exception:
-        return date.today()
+        t = date.today()
+    import os as _os
+    v = (_os.environ.get("LOG_SESSION_DATE") or "").strip()
+    try:
+        d = date.fromisoformat(v)
+        if d <= t and (t - d).days <= 4:
+            return d
+    except ValueError:
+        pass
+    return t
 
 
 def _age_days(asof: str | date | None, today: Optional[date] = None) -> Optional[int]:
@@ -350,6 +361,20 @@ def selftest() -> dict:
         cape_from_multpl("<p>Current Shiller PE Ratio: 420.5</p>"); fails.append("implausible CAPE must raise")
     except ValueError:
         pass
+    # 2026-11-29 (N96): a late log run measures input ages from its session
+    import os as _os
+    _was = _os.environ.get("LOG_SESSION_DATE")
+    try:
+        _t = _today()
+        _os.environ["LOG_SESSION_DATE"] = (_t - timedelta(days=1)).isoformat()
+        if _today() != _t - timedelta(days=1):
+            fails.append("LOG_SESSION_DATE (yesterday) must set the age reference date")
+        for bad in ((_t - timedelta(days=9)).isoformat(), (_t + timedelta(days=1)).isoformat(), "junk"):
+            _os.environ["LOG_SESSION_DATE"] = bad
+            if _today() != _t:
+                fails.append(f"LOG_SESSION_DATE {bad!r} must be ignored")
+    finally:
+        _os.environ.pop("LOG_SESSION_DATE", None) if _was is None else _os.environ.__setitem__("LOG_SESSION_DATE", _was)
     return {"ok": not fails, "failures": fails, "example": summary_lines(ok)}
 
 

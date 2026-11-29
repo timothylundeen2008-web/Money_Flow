@@ -138,6 +138,11 @@ def fetch_constituent_ohlcv(period: str = "400d") -> dict[str, pd.DataFrame]:
         return {}
     if raw is None or raw.empty:
         return {}
+    try:                       # N117: no bar for a session that has not opened (23/5 trading)
+        import market_time as _mt
+        raw = _mt.clip_future_bars(raw)
+    except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+        pass
 
     out: dict[str, pd.DataFrame] = {}
     for tk in tickers:

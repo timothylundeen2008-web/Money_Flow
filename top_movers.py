@@ -160,6 +160,11 @@ def _fetch_yfinance(tickers):
         import yfinance as yf
         raw = yf.download(tickers, period="200d", interval="1d",
                           auto_adjust=True, progress=False, threads=True, timeout=30)
+        try:                       # N117: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            raw = _mt.clip_future_bars(raw)
+        except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+            pass
         if raw.empty:
             return None, None
         if isinstance(raw.columns, pd.MultiIndex):
@@ -192,6 +197,12 @@ def _fetch_stooq_single(ticker):
             return None, None
         df = pd.read_csv(StringIO(r.text), parse_dates=["Date"])
         df = df.sort_values("Date").set_index("Date").iloc[-130:]
+        try:                       # N117: no bar for a session that has not opened (23/5 trading)
+            import market_time as _mt
+            df = _mt.clip_future_bars(df)
+        except (ImportError, AttributeError):   # missing or pre-v1.2 market_time
+            pass
+
         close  = df["Close"].dropna()  if "Close"  in df.columns else None
         volume = df["Volume"].dropna() if "Volume" in df.columns else None
         return close, volume
@@ -496,6 +507,38 @@ def selftest() -> dict:
         f.append(f"history must reproduce the score 3 sessions ago: {h[-4]} vs {want}")
     if not all(x != x for x in accumulation_history(d.iloc[:60], 1.5)):
         f.append("under 63 bars must be NaN, never a truncated-window score")
+    # N117 (2026-11-29, 23/5 trading): a daily bar for a session that has not opened is never read
+    try:
+        import market_time as _mt117
+        if hasattr(_mt117, "future_bar_probe"):
+            _r117 = _mt117.future_bar_probe(lambda: _fetch_yfinance(["SPY", "QQQ"]))
+            _r117 = _r117[0] if isinstance(_r117, tuple) else _r117
+            _v117 = next(iter(_r117.values())) if isinstance(_r117, dict) and _r117 else _r117
+            _c117 = _v117["Close"] if hasattr(_v117, "columns") and "Close" in _v117.columns else _v117
+            if hasattr(_c117, "columns"):
+                _c117 = _c117.iloc[:, 0]
+            if _c117 is None or not len(_c117) or str(_c117.dropna().index[-1])[:10] != "2026-12-07":
+                f.append("N117: _fetch_yfinance must drop a bar for a session that has not opened")
+    except ImportError:
+        pass
+    # N117: the nightly publish path's readers (data_fetcher, constituent_breadth) drop future bars too
+    try:
+        import market_time as _mt117b
+        if hasattr(_mt117b, "future_bar_probe"):
+            import data_fetcher as _dfx, constituent_breadth as _cbx
+            _d = _mt117b.future_bar_probe(lambda: _dfx._fetch_yfinance(["SPY", "QQQ"]))
+            if _d is None or str(_d.dropna(how="all").index[-1])[:10] != "2026-12-07":
+                f.append("N117: data_fetcher._fetch_yfinance must drop a bar for a session that has not opened")
+            _orig_t = _cbx.all_constituent_tickers
+            _cbx.all_constituent_tickers = lambda: ["SPY", "QQQ"]
+            try:
+                _b = _mt117b.future_bar_probe(lambda: _cbx.fetch_constituent_ohlcv())
+            finally:
+                _cbx.all_constituent_tickers = _orig_t
+            if not _b or str(next(iter(_b.values())).index[-1])[:10] != "2026-12-07":
+                f.append("N117: constituent_breadth.fetch_constituent_ohlcv must drop a bar for a session that has not opened")
+    except ImportError:
+        pass
     return {"ok": not f, "failures": f}
 
 
