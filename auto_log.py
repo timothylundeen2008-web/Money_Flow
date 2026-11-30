@@ -244,6 +244,57 @@ def run_daily(fred_key: str = "", force: bool = False) -> dict:
 
 
 # ── Weekly ───────────────────────────────────────────────────────────────────
+MODEL_BOOK_CSV = os.path.join("data", "model_book.csv")
+
+
+def _mix(w: dict) -> dict:
+    return {"growth_complex": round(sum(float(w.get(t, 0)) for t in ("VGT", "QQQ", "SMH")), 1),
+            "cash_like": round(sum(float(w.get(t, 0)) for t in ("SGOV", "USFR")), 1)}
+
+
+def weekly_targets(regime: str | None, book_path: str = MODEL_BOOK_CSV, regime_fn=None) -> dict:
+    """Step 9 targets (N107). With a model book: the last booked row's weights and engine state are the
+    target; the regime book is context. Without one: the regime book, labelled a reference."""
+    out = {}
+    try:
+        fn = regime_fn
+        if fn is None:
+            import regime_classifier as rc
+            fn = lambda r: rc.target_weights(r, fetch_prices=rc._inline_fetch_prices)
+        rw = {k: round(float(v), 1) for k, v in fn(regime or "transition_ambiguous").items()}
+        m = _mix(rw)
+        out.update(regime_targets_json=json.dumps(rw), regime_growth_complex_pct=m["growth_complex"],
+                   regime_cash_like_pct=m["cash_like"])
+    except Exception as e:                       # the reference is optional; never blocks the held book
+        out["regime_targets_error"] = f"{type(e).__name__}: {e}"
+    held = None
+    if os.path.exists(book_path):
+        try:
+            import pandas as pd
+            bk = pd.read_csv(book_path)
+            if not len(bk) or "weights" not in bk:
+                raise ValueError("no booked rows" if len(bk) == 0 else "no 'weights' column")
+            last = bk.iloc[-1]
+            _s = lambda v: "" if pd.isna(v) else str(v).strip()
+            held = ({k: round(float(v), 1) for k, v in json.loads(last["weights"]).items() if float(v) > 0.05},
+                    _s(last.get("date", ""))[:10] or "n/a", _s(last.get("engine", "")) or "n/a")
+        except Exception as e:
+            out["targets_error"] = f"model book unreadable: {type(e).__name__}: {str(e)[:160]}"
+            out["targets_source"] = "model book UNREADABLE (no target this week; see errors)"
+    if held:
+        w, d, eng = held
+        m = _mix(w)
+        out.update(targets_json=json.dumps(w), growth_complex_pct=m["growth_complex"],
+                   cash_like_pct=m["cash_like"],
+                   targets_source=f"model book (held, engine {eng}, booked {d})")
+    elif "regime_targets_json" in out and "targets_error" not in out:
+        out.update(targets_json=out["regime_targets_json"],
+                   growth_complex_pct=out["regime_growth_complex_pct"],
+                   cash_like_pct=out["regime_cash_like_pct"],
+                   targets_source="regime book (reference: this repo keeps no model book)")
+    return out
+
+
 def run_weekly(fred_key: str = "") -> dict:
     """Execute Checklist v4 Part 2. Includes everything daily captures, plus
     drift, correlation, and the institutional-flow layer."""
@@ -254,15 +305,13 @@ def run_weekly(fred_key: str = "") -> dict:
     row["run_et"] = mt.fmt_et()
     row["week_of"] = mt.et_date().isoformat()
 
-    # Step 9 — drift vs targets.
+    # Step 9 — drift vs targets. N107 (2026-11-29): Money Flow keeps no model book, so the target shown
+    # is the regime book, labelled a reference; the held book lives in Portfolio-Tracker (O11 engine).
     def _targets():
-        import regime_classifier as rc
-        reg = row.get("regime") or "transition_ambiguous"
-        w = rc.target_weights(reg, fetch_prices=rc._inline_fetch_prices)
-        return {"targets_json": json.dumps({k: round(v, 1) for k, v in w.items()}),
-                "growth_complex_pct": round(w.get("VGT", 0) + w.get("QQQ", 0)
-                                            + w.get("SMH", 0), 1),
-                "cash_like_pct": round(w.get("SGOV", 0) + w.get("USFR", 0), 1)}
+        t = weekly_targets(row.get("regime"))
+        if t.get("targets_error"):
+            errors.append(f"Step 9 targets: {t['targets_error']}")
+        return t
     row.update(_try(_targets, "Step 9 targets", errors) or {})
 
     # Cross-asset divergence — the four-lane confirmation panel.
@@ -504,7 +553,8 @@ def build_summary(row: dict, kind: str = "daily") -> str:
 
     if kind == "weekly":
         L.append("## Weekly additions")
-        L.append(f"- **Target growth complex:** "
+        _src = row.get("targets_source") or "regime book"
+        L.append(f"- **Target — {_src}:** growth complex "
                  f"{row.get('growth_complex_pct','n/a')}% · "
                  f"**cash-like:** {row.get('cash_like_pct','n/a')}%")
         if row.get("xasset_majority"):
@@ -519,8 +569,9 @@ def build_summary(row: dict, kind: str = "daily") -> str:
         L.append("")
         L.append("**Manual steps this log cannot perform:** verify stops and "
                  "portfolio heat (Step 8), write each position's invalidation "
-                 "sentence, compare live weights against the targets above "
-                 "(Step 9), and run the stress tab (Step 10).")
+                 "sentence, compare live weights against the target above "
+                 "(Step 9; the model book's held weights live in Portfolio-Tracker), "
+                 "and run the stress tab (Step 10).")
         L.append("")
 
     L.append("---")
@@ -548,5 +599,5 @@ if __name__ == "__main__":
 
     result = run_weekly(key) if mode == "weekly" else run_daily(key, force=force)
     print(json.dumps({k: v for k, v in result.items()
-                      if k not in ("targets_json", "drivers")},
+                      if k not in ("targets_json", "regime_targets_json", "drivers")},
                      indent=2, default=str))

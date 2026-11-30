@@ -72,6 +72,15 @@ SPY_HOLDINGS_URL = ("https://www.ssga.com/library-content/products/fund-data/"
                     "etfs/us/holdings-daily-us-en-spy.xlsx")
 CAPE_URL = "https://www.multpl.com/shiller-pe"
 CAPE_PLAUSIBLE = (5.0, 80.0)
+# N95 (2026-11-29): multpl refuses plain requests from Actions runners, so the live CAPE now tries, in
+# order, (1) multpl through a Chrome-impersonating client (curl_cffi, already installed with yfinance),
+# (2) Shiller's own monthly ie_data.xls (the file moved from Yale to shillerdata.com; the link is read
+# off the page), and only then (3) the manual value. multpl stays primary because the valuation guard's
+# 40 threshold was set on multpl readings. Every attempt is recorded in meta["cape"]["attempts"].
+SHILLER_PAGE_URL = "https://shillerdata.com/"
+SHILLER_LEGACY_XLS = "http://www.econ.yale.edu/~shiller/data/ie_data.xls"   # ended 2023-09; age check rejects it
+SHILLER_STALE_DAYS = 45            # monthly series: > 45 days past its month is stale (checklist rule)
+CAPE_DIVERGENCE_PCT = 5.0          # multpl vs Shiller differ by more than this -> warning
 TOP20_PLAUSIBLE = (15.0, 80.0)
 
 CACHE_TTL_SECONDS = 6 * 3600
@@ -123,6 +132,22 @@ def _get(url: str, timeout: int = 30):
     r = requests.get(url, timeout=timeout, headers=_UA)
     r.raise_for_status()
     return r
+
+
+def _browser_get(url: str, timeout: int = 30):
+    """GET through curl_cffi's Chrome impersonation (sites that refuse plain clients); plain requests if
+    curl_cffi is missing. Returns (response, client_name)."""
+    try:
+        from curl_cffi import requests as creq
+        r = creq.get(url, timeout=timeout, impersonate="chrome", headers={"Accept-Language": "en-US,en;q=0.9"})
+        r.raise_for_status()
+        return r, "curl_cffi/chrome"
+    except Exception as e:                       # missing, unsupported target, TLS, 4xx: try plain requests
+        try:
+            return _get(url, timeout), "requests"
+        except Exception as e2:
+            raise RuntimeError(f"curl_cffi: {type(e).__name__}: {str(e)[:80]}; requests: "
+                               f"{type(e2).__name__}: {str(e2)[:80]}") from e2
 
 
 # ── live inputs ─────────────────────────────────────────────────────────────
@@ -194,6 +219,118 @@ def cape_from_multpl(html: str) -> float:
     return v
 
 
+def shiller_xls_link(html: str, base: str = SHILLER_PAGE_URL) -> str:
+    """The ie_data.xls(x) link on Shiller's data page (absolute)."""
+    import re
+    from urllib.parse import urljoin
+    for m in re.finditer(r"""href\s*=\s*["']([^"']+)["']""", html, re.I):
+        import html as _html
+        h = _html.unescape(m.group(1).strip())
+        if re.search(r"ie_data[^/?#]*\.xlsx?(?:[?#].*)?$", h, re.I):
+            return urljoin(base, h)
+    raise ValueError("no ie_data.xls link on Shiller's data page")
+
+
+def cape_from_shiller_xls(raw: bytes) -> tuple:
+    """Latest monthly CAPE in Shiller's ie_data.xls ('Data' sheet). Returns (value, asof) where asof is the
+    month's last day, capped at today (the current month's row uses a month-to-date price)."""
+    import io
+    import calendar
+    df = pd.read_excel(io.BytesIO(raw), sheet_name="Data", header=None)
+    hdr = None
+    for i in range(min(40, len(df))):
+        row = [str(x).strip() for x in df.iloc[i].tolist()]
+        if row and row[0] == "Date" and "CAPE" in row:
+            hdr = i
+            break
+    if hdr is None:
+        raise ValueError("Shiller file: no header row with Date and CAPE")
+    cols = [str(x).strip() for x in df.iloc[hdr].tolist()]
+    body = df.iloc[hdr + 1:, [0, cols.index("CAPE")]]
+    d = pd.to_numeric(body.iloc[:, 0], errors="coerce")
+    v = pd.to_numeric(body.iloc[:, 1], errors="coerce")
+    ok = d.notna() & v.notna() & (v > 0)
+    if not ok.any():
+        raise ValueError("Shiller file: no CAPE values")
+    last_d, last_v = float(d[ok].iloc[-1]), float(v[ok].iloc[-1])
+    yr = int(last_d)
+    mo = int(round((last_d - yr) * 100))               # 2026.1 is October, 2026.01 January
+    if not 1 <= mo <= 12:
+        raise ValueError(f"Shiller file: unreadable date {last_d}")
+    if not (CAPE_PLAUSIBLE[0] <= last_v <= CAPE_PLAUSIBLE[1]):
+        raise ValueError(f"implausible CAPE {last_v}")
+    asof = date(yr, mo, calendar.monthrange(yr, mo)[1])
+    return round(last_v, 2), asof
+
+
+def _fetch_shiller_xls() -> bytes:
+    """Read the xls link off shillerdata.com and download it; the old Yale file only if the page fails."""
+    try:
+        page, _ = _browser_get(SHILLER_PAGE_URL)
+        url = shiller_xls_link(page.text)
+    except Exception:
+        url = SHILLER_LEGACY_XLS
+    r, _ = _browser_get(url)
+    return r.content
+
+
+def _live_cape(f: dict, today: date, offline: bool) -> dict:
+    """The CAPE source chain (N95). Returns meta["cape"]."""
+    attempts, got = [], {}
+    # 1. multpl, Chrome-impersonated
+    try:
+        if "cape" in f:
+            html, client = f["cape"](), "fixture"
+        elif offline:
+            raise RuntimeError("not supplied (offline test)")
+        else:
+            r, client = _browser_get(CAPE_URL)
+            html = r.text
+        got["multpl"] = cape_from_multpl(html)
+        attempts.append({"source": "multpl", "ok": True, "value": got["multpl"], "client": client})
+    except Exception as e:
+        attempts.append({"source": "multpl", "ok": False, "reason": f"{type(e).__name__}: {str(e)[:160]}"})
+    # 2. Shiller's monthly file (also the cross-check when multpl worked)
+    try:
+        if "shiller" in f:
+            raw = f["shiller"]()
+        elif offline:
+            raise RuntimeError("not supplied (offline test)")
+        else:
+            raw = _fetch_shiller_xls()
+        v, asof = cape_from_shiller_xls(raw)
+        asof = min(asof, today)
+        got["shiller"] = (v, asof)
+        attempts.append({"source": "shiller", "ok": True, "value": v, "asof": asof.isoformat()})
+    except Exception as e:
+        attempts.append({"source": "shiller", "ok": False, "reason": f"{type(e).__name__}: {str(e)[:160]}"})
+
+    cross = None                                  # a stale Shiller month is not a fair cross-check
+    if "multpl" in got and "shiller" in got and (today - got["shiller"][1]).days <= SHILLER_STALE_DAYS:
+        a, b = got["multpl"], got["shiller"][0]
+        cross = {"multpl": a, "shiller": b, "shiller_asof": got["shiller"][1].isoformat(),
+                 "diff_pct": round((a / b - 1) * 100, 2)}
+    if "multpl" in got:
+        m = {"value": got["multpl"], "source": "multpl.com (live)", "asof": today.isoformat(),
+             "age_days": 0, "stale": False, "live": True, "detail": ""}
+    elif "shiller" in got:
+        v, asof = got["shiller"]
+        age = (today - asof).days
+        man = MANUAL["cape"]
+        if date.fromisoformat(man["asof"]) > asof:     # the newer reading wins
+            m = _manual("cape", today, f"Shiller file ends {asof} (older than the manual value); multpl failed")
+        else:
+            m = {"value": v, "source": "Shiller ie_data.xls (live, monthly)", "asof": asof.isoformat(),
+                 "age_days": age, "stale": age > SHILLER_STALE_DAYS, "live": True,
+                 "detail": "multpl unavailable; Shiller's monthly CAPE used"}
+    else:
+        m = _manual("cape", today, "live CAPE failed: " + "; ".join(
+            f"{x['source']}: {x.get('reason', '')}" for x in attempts))
+    m["attempts"] = attempts
+    m["cross_check"] = cross
+    return m
+
+
 # ── the one public entry point ──────────────────────────────────────────────
 
 def get_flags(fetch_fred: Optional[Callable] = None, api_key: str = "",
@@ -254,16 +391,14 @@ def get_flags(fetch_fred: Optional[Callable] = None, api_key: str = "",
     except Exception as e:
         meta["top20_concentration_pct"] = _manual("top20_concentration_pct", today, f"live SPY holdings failed: {e}")
 
-    # CAPE
-    try:
-        if not live:
-            raise RuntimeError("live fetch disabled")
-        html = f["cape"]() if "cape" in f else _get(CAPE_URL).text
-        v = cape_from_multpl(html)
-        meta["cape"] = {"value": v, "source": "multpl.com (live)", "asof": today.isoformat(),
-                        "age_days": 0, "stale": False, "live": True, "detail": ""}
-    except Exception as e:
-        meta["cape"] = _manual("cape", today, f"live CAPE failed: {e}")
+    # CAPE (N95 source chain: multpl -> Shiller's monthly file -> manual)
+    if not live:
+        meta["cape"] = _manual("cape", today, "live CAPE failed: live fetch disabled")
+    else:
+        try:
+            meta["cape"] = _live_cape(f, today, offline=fetchers is not None)
+        except Exception as e:
+            meta["cape"] = _manual("cape", today, f"live CAPE failed: {e}")
 
     # Deficit — manual by design
     meta["deficit_gt_5pct_gdp"] = _manual("deficit_gt_5pct_gdp", today)
@@ -271,11 +406,18 @@ def get_flags(fetch_fred: Optional[Callable] = None, api_key: str = "",
     for name, m in meta.items():
         label = name.replace("_", " ")
         if m["stale"]:
-            warnings.append(f"{label} = {m['value']} is STALE — manual value from {m['asof']} "
+            kind = "manual value" if not m["live"] else m["source"]
+            warnings.append(f"{label} = {m['value']} is STALE — {kind} from {m['asof']} "
                             f"({m['age_days']}d old). {m['detail']}".strip())
         elif not m["live"] and name != "deficit_gt_5pct_gdp":
             warnings.append(f"{label} = {m['value']} is a manual fallback from {m['asof']} "
                             f"({m['age_days']}d old). {m['detail']}".strip())
+
+    cc = meta["cape"].get("cross_check")
+    if cc and abs(cc["diff_pct"]) > CAPE_DIVERGENCE_PCT:
+        warnings.append(f"cape sources disagree: multpl {cc['multpl']} vs Shiller {cc['shiller']} "
+                        f"({cc['shiller_asof']}), {cc['diff_pct']:+.1f}% — check before relying on the "
+                        f"valuation guard (blocks at 40)")
 
     out = {"fed_bs_expanding": bool(meta["fed_bs_expanding"]["value"]),
            "deficit_gt_5pct_gdp": bool(meta["deficit_gt_5pct_gdp"]["value"]),
@@ -298,9 +440,12 @@ def summary_lines(flags: dict) -> list[str]:
     L = []
     for name in ("cape", "top20_concentration_pct", "fed_bs_expanding", "deficit_gt_5pct_gdp"):
         m = flags["meta"][name]
-        tag = "live" if m["live"] else ("⚠ STALE manual" if m["stale"] else "manual")
-        age = f", {m['age_days']}d old" if not m["live"] and m["age_days"] is not None else ""
+        tag = ("⚠ STALE live" if m["stale"] else "live") if m["live"] else ("⚠ STALE manual" if m["stale"] else "manual")
+        age = f", {m['age_days']}d old" if (not m["live"] or m["stale"]) and m["age_days"] is not None else ""
         extra = f" — {m['detail']}" if m["live"] and m["detail"] else ""
+        cc = m.get("cross_check")
+        if cc:
+            extra += f" · Shiller cross-check {cc['shiller']} ({cc['shiller_asof']}, {cc['diff_pct']:+.1f}%)"
         L.append(f"{name.replace('_', ' ')}: **{m['value']}** ({tag}, as of {m['asof']}{age}){extra}")
     return L
 
@@ -375,6 +520,79 @@ def selftest() -> dict:
                 fails.append(f"LOG_SESSION_DATE {bad!r} must be ignored")
     finally:
         _os.environ.pop("LOG_SESSION_DATE", None) if _was is None else _os.environ.__setitem__("LOG_SESSION_DATE", _was)
+    # N95: the CAPE source chain — multpl -> Shiller's monthly file -> manual, every attempt recorded
+    def _shiller_fixture(rows):
+        buf = io.BytesIO()
+        hdr = ["Date", "P", "D", "E", "CPI", "Fraction", "Rate GS10", "Real Price", "Real Dividend",
+               "Real TR Price", "Real Earnings", "Real TR Scaled Earnings", "CAPE"]
+        grid = [["Stock Market Data"] + [None] * 12, [None] * 13, hdr]
+        grid += [[d] + [None] * 11 + [v] for d, v in rows]
+        grid += [[None] * 12 + ["NA"]]
+        pd.DataFrame(grid).to_excel(buf, sheet_name="Data", header=False, index=False)
+        return buf.getvalue()
+    t95 = date(2026, 11, 29)
+    xls_ok = _shiller_fixture([(2026.09, 40.1), (2026.1, 39.8), (2026.11, 39.4)])
+    xls_old = _shiller_fixture([(2023.08, 31.0), (2023.09, 30.81)])
+    page = "<a href='/s/ie_data.xls?dl=1'>US Stock Markets 1871-Present and CAPE Ratio</a>"
+    if shiller_xls_link(page) != "https://shillerdata.com/s/ie_data.xls?dl=1":
+        fails.append(f"N95: the xls link must be read off the page and made absolute: {shiller_xls_link(page)}")
+    try:
+        shiller_xls_link("<a href='/data.htm'>data</a>"); fails.append("N95: a page with no xls link must raise")
+    except ValueError:
+        pass
+    if cape_from_shiller_xls(_shiller_fixture([(2026.1, 39.8)])) != (39.8, date(2026, 10, 31)):
+        fails.append("N95: Shiller's 2026.1 is October")
+    if cape_from_shiller_xls(xls_ok) != (39.4, date(2026, 11, 30)):
+        fails.append(f"N95: latest Shiller row is Nov 2026 39.4: {cape_from_shiller_xls(xls_ok)}")
+    base = {"walcl": lambda: walcl_up, "holdings": lambda: book}
+    a = get_flags(today=t95, fetchers={**base, "cape": lambda: cape_html, "shiller": lambda: xls_ok})
+    ca = a["meta"]["cape"]
+    if ca["value"] != 41.37 or ca["source"] != "multpl.com (live)" or not ca["cross_check"] \
+            or ca["cross_check"]["shiller_asof"] != "2026-11-29" or [x["ok"] for x in ca["attempts"]] != [True, True]:
+        fails.append(f"N95: multpl primary, Shiller as cross-check (asof capped at today): {ca}")
+    if any("disagree" in w for w in a["warnings"]):
+        fails.append(f"N95: 41.37 vs 39.4 (+5.0%) is within tolerance: {a['warnings']}")
+    b = get_flags(today=t95, fetchers={**base, "cape": boom, "shiller": lambda: xls_ok})
+    cb = b["meta"]["cape"]
+    if cb["value"] != 39.4 or not cb["live"] or cb["stale"] or "Shiller" not in cb["source"] \
+            or cb["attempts"][0]["ok"] or "offline" in cb["attempts"][0]["reason"]:
+        fails.append(f"N95: multpl down -> Shiller's monthly value, live and fresh: {cb}")
+    c = get_flags(today=t95, fetchers={**base, "cape": boom, "shiller": boom})
+    cc = c["meta"]["cape"]
+    if cc["live"] or cc["value"] != MANUAL["cape"]["value"] or len(cc["attempts"]) != 2 \
+            or not all(x.get("reason") for x in cc["attempts"]) or "multpl" not in cc["detail"]:
+        fails.append(f"N95: both sources down -> manual, with both reasons recorded: {cc}")
+    dv = get_flags(today=t95, fetchers={**base, "cape": lambda: cape_html,
+                                         "shiller": lambda: _shiller_fixture([(2026.11, 36.0)])})
+    if not any("disagree" in w and "+14.9%" in w for w in dv["warnings"]):
+        fails.append(f"N95: multpl 41.37 vs Shiller 36.0 must warn: {dv['warnings']}")
+    old = get_flags(today=t95, fetchers={**base, "cape": boom, "shiller": lambda: xls_old})
+    if old["meta"]["cape"]["live"] or old["meta"]["cape"]["value"] != MANUAL["cape"]["value"]:
+        fails.append(f"N95: a Shiller file older than the manual value must not replace it: {old['meta']['cape']}")
+    t_late = date(2027, 2, 1)
+    late = get_flags(today=t_late, fetchers={**base, "cape": boom, "shiller": lambda: xls_ok})["meta"]["cape"]
+    if not (late["live"] and late["stale"] and late["age_days"] == 63):
+        fails.append(f"N95: a Shiller month > 45 days old is used but flagged stale: {late}")
+    if not any("Shiller cross-check 39.4 (2026-11-29, +5.0%)" in l for l in summary_lines(a)):
+        fails.append(f"N95: the summary line must show the Shiller cross-check: {summary_lines(a)}")
+    if not any(l.startswith("cape:") and "STALE live" in l and "63d old" in l
+               for l in summary_lines(get_flags(today=t_late, fetchers={**base, "cape": boom,
+                                                                         "shiller": lambda: xls_ok}))):
+        fails.append("N95: a stale Shiller value must be tagged STALE with its age in the summary line")
+    _man = MANUAL["cape"]["asof"]
+    try:
+        MANUAL["cape"]["asof"] = "2026-11-20"           # manual reading newer than Shiller's October month
+        nw = get_flags(today=t95, fetchers={**base, "cape": boom,
+                                            "shiller": lambda: _shiller_fixture([(2026.1, 39.8)])})["meta"]["cape"]
+        if nw["live"]:
+            fails.append(f"N95: a newer manual reading beats an older Shiller month even when both are fresh: {nw}")
+    finally:
+        MANUAL["cape"]["asof"] = _man
+    st = get_flags(today=t_late, fetchers={**base, "cape": lambda: cape_html, "shiller": lambda: xls_ok})
+    if st["meta"]["cape"]["cross_check"] is not None or any("disagree" in w for w in st["warnings"]):
+        fails.append("N95: a stale Shiller month must not be used as a cross-check")
+    if shiller_xls_link("<a href='/f/ie_data.xls?a=1&amp;b=2'>x</a>") != "https://shillerdata.com/f/ie_data.xls?a=1&b=2":
+        fails.append("N95: HTML entities in the link must be unescaped")
     return {"ok": not fails, "failures": fails, "example": summary_lines(ok)}
 
 
