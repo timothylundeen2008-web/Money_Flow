@@ -1,5 +1,5 @@
 """
-market_time.py  (v1.2 — 2026-11-29; v1.1 2026-11-25; v1 August 2026)
+market_time.py  (v1.2.1 — 2026-11-30: 2028 calendar (N124); v1.2 2026-11-29; v1.1 2026-11-25; v1 August 2026)
 ──────────────────────────────────
 Eastern-time display and trading-calendar helpers, shared by all three
 dashboards and the scheduled logger.
@@ -63,13 +63,17 @@ MARKET_HOLIDAYS = {
     # 2027
     "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
     "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+    # 2028 (NYSE Group holiday and early-closings calendar). New Year's Day falls on Saturday 2028-01-01: no holiday observed.
+    "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19",
+    "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
 }
-HOLIDAYS_THROUGH = 2027
+HOLIDAYS_THROUGH = 2028
 
 # Early closes (1:00pm ET). Data settles earlier on these days.
 EARLY_CLOSES = {
     "2026-11-27", "2026-12-24",
     "2027-11-26",
+    "2028-07-03", "2028-11-24",
 }
 
 
@@ -380,6 +384,14 @@ def selftest() -> dict:
         failures.append("Christmas flagged as a trading day")
     if close_time(date(2026, 11, 27)) != time(13, 0):
         failures.append("Early close not detected")
+
+    # v1.2.1 (N124): the 2028 calendar
+    if is_trading_day(date(2028, 1, 17)) or not is_trading_day(date(2027, 12, 31)) \
+            or is_trading_day(date(2028, 7, 4)) or close_time(date(2028, 7, 3)) != time(13, 0) \
+            or close_time(date(2028, 12, 22)) != MARKET_CLOSE or HOLIDAYS_THROUGH != 2028:
+        failures.append("2028 calendar: MLK closed, 2027-12-31 open, Jul 4 closed, Jul 3 early close")
+    if last_trading_day(date(2028, 12, 25)) != date(2028, 12, 22):
+        failures.append("2028-12-25 (Mon) holiday: previous session is Fri 12-22")
 
     # v1.2: future bars (23/5 trading from 2026-12-06)
     import pandas as _pd
