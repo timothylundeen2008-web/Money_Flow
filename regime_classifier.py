@@ -503,7 +503,7 @@ def _inline_fetch_prices(ticker: str, period: str = "1y") -> pd.Series:
         try:                       # 2026-11-29: no bar for a session that has not opened (23/5 trading)
             import market_time as _mt
             out = _mt.clip_future_bars(out)
-        except ImportError:
+        except Exception:          # N121 (2026-12-03): any market_time failure keeps the series (was ImportError only)
             pass
         return out
     except Exception:

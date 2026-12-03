@@ -362,6 +362,8 @@ def get_flags(fetch_fred: Optional[Callable] = None, api_key: str = "",
             raise RuntimeError("live fetch disabled")
         if "walcl" in f:
             walcl = f["walcl"]()
+        elif fetchers is not None:
+            raise RuntimeError("not supplied (offline test)")       # N122: a test never reaches the network
         elif fetch_fred is not None:
             walcl = fetch_fred("WALCL", api_key, (today - timedelta(days=200)).isoformat())
         else:
@@ -380,7 +382,12 @@ def get_flags(fetch_fred: Optional[Callable] = None, api_key: str = "",
     try:
         if not live:
             raise RuntimeError("live fetch disabled")
-        raw = f["holdings"]() if "holdings" in f else _get(SPY_HOLDINGS_URL).content
+        if "holdings" in f:
+            raw = f["holdings"]()
+        elif fetchers is not None:
+            raise RuntimeError("not supplied (offline test)")       # N122
+        else:
+            raw = _get(SPY_HOLDINGS_URL).content
         pct, n = top20_from_holdings(raw)
         if not (TOP20_PLAUSIBLE[0] <= pct <= TOP20_PLAUSIBLE[1]):
             raise ValueError(f"implausible top-20 weight {pct}%")
@@ -520,6 +527,22 @@ def selftest() -> dict:
                 fails.append(f"LOG_SESSION_DATE {bad!r} must be ignored")
     finally:
         _os.environ.pop("LOG_SESSION_DATE", None) if _was is None else _os.environ.__setitem__("LOG_SESSION_DATE", _was)
+    # N122: with a fetchers dict, a source it does not supply is never fetched from the network
+    import socket as _so
+    _real = _so.socket.connect
+    def _blocked(*a, **k):
+        raise AssertionError("NETWORK REACHED")
+    try:
+        _so.socket.connect = _blocked
+        off = get_flags(today=date(2026, 11, 29), fetch_fred=lambda *a: (_ for _ in ()).throw(AssertionError("fred")),
+                        fetchers={"cape": lambda: "<html></html>"})
+        for k in ("fed_bs_expanding", "top20_concentration_pct"):
+            if "not supplied (offline test)" not in (off["meta"][k].get("detail") or ""):
+                fails.append(f"N122: {k} must not be fetched when a fetchers dict omits it: {off['meta'][k].get('detail')}")
+    except AssertionError as e:
+        fails.append(f"N122: an offline get_flags reached out: {e}")
+    finally:
+        _so.socket.connect = _real
     # N95: the CAPE source chain — multpl -> Shiller's monthly file -> manual, every attempt recorded
     def _shiller_fixture(rows):
         buf = io.BytesIO()

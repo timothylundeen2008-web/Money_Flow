@@ -662,16 +662,37 @@ def _shares_from_yfinance(ticker: str) -> tuple[float | None, float | None]:
     try:
         t = yf.Ticker(ticker)
         shares = price = None
+        # N120 (2026-12-03): the price is the SESSION's close. fast_info.last_price is a live quote: after
+        # 16:00 it is an after-hours print, and from 2026-12-06 (23/5 trading) a night-session print dated
+        # the next day. Order: the session's daily close -> the fund's NAV -> a live quote during regular
+        # hours only -> previousClose.
         try:
             fi = t.fast_info
             shares = getattr(fi, "shares", None) or fi.get("shares")
-            price = getattr(fi, "last_price", None) or fi.get("lastPrice")
+        except Exception:
+            fi = None
+        try:
+            sess = session_for()
+            h = t.history(period="7d", interval="1d", auto_adjust=False)
+            if h is not None and len(h):
+                row = h[[str(ix)[:10] == sess for ix in h.index]]
+                if len(row) and row["Close"].iloc[-1] == row["Close"].iloc[-1]:      # present and not NaN
+                    price = float(row["Close"].iloc[-1])
         except Exception:
             pass
-        if not shares or not price:
+        info = None
+        if not price or not shares:
             info = t.info or {}
             shares = shares or info.get("sharesOutstanding")
-            price = price or info.get("navPrice") or info.get("previousClose")
+            price = price or info.get("navPrice")
+        if not price and fi is not None and _regular_hours_now():
+            try:
+                price = getattr(fi, "last_price", None) or fi.get("lastPrice")
+            except Exception:
+                pass
+        if not price:
+            info = info if info is not None else (t.info or {})
+            price = info.get("previousClose")
         if not shares or not price:
             _log_error(ticker, "yfinance", RuntimeError(
                 "fast_info and .info both returned no usable shares/price"))
@@ -712,6 +733,21 @@ def _last_trading_day(d: _date) -> _date:
     while d.weekday() >= 5:
         d -= timedelta(days=1)
     return d
+
+
+def _regular_hours_now(when: datetime | None = None) -> bool:
+    """True between 09:30 and the session's close (13:00 on early-close days) on a trading day, ET."""
+    from zoneinfo import ZoneInfo
+    when = when or datetime.now(timezone.utc)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    et = when.astimezone(ZoneInfo("America/New_York"))
+    d = et.date()
+    if _last_trading_day(d) != d:
+        return False
+    close = _mt.close_time(d) if _mt is not None and hasattr(_mt, "close_time") else None
+    close_min = (close.hour * 60 + close.minute) if close else _ET_CLOSE_HOUR * 60
+    return 9 * 60 + 30 <= et.hour * 60 + et.minute < close_min
 
 
 def session_for(when: datetime | None = None) -> str:
@@ -1961,6 +1997,55 @@ def selftest() -> dict:
     r3 = f10[f10["ticker"] == "REAL3"].reset_index(drop=True)
     if abs(float(r3["net_flow"].sum(skipna=True)) - 0.3e6 * 50) > 1.0:
         f.append("a genuine +3% creation must still be booked")
+    # N120 (2026-12-03): the last-resort price is the session's close, never an after-hours / night quote
+    import sys as _sys, types as _types
+    class _FI(dict):
+        shares, last_price = 5_000_000, 999.0             # a night-session print
+    class _T:
+        def __init__(self, hist, info):
+            self._h, self._i = hist, info
+        fast_info = _FI()
+        @property
+        def info(self):
+            return self._i
+        def history(self, **k):
+            return self._h
+    _real_yf = _sys.modules.get("yfinance")
+    _sess = session_for()
+    _ix = pd.to_datetime([_sess])
+    cases = [(pd.DataFrame({"Close": [100.0]}, index=_ix), {"navPrice": 101.0}, 100.0, "the session close"),
+             (pd.DataFrame({"Close": [float("nan")]}, index=_ix), {"navPrice": 101.0}, 101.0, "NAV when the close is blank"),
+             (pd.DataFrame({"Close": [98.0]}, index=pd.to_datetime(["2000-01-03"])), {"navPrice": 101.0}, 101.0,
+              "NAV when only an older close exists")]
+    try:
+        for hist, info, want, why in cases:
+            _sys.modules["yfinance"] = _types.SimpleNamespace(Ticker=lambda t, h=hist, i=info: _T(h, i))
+            _sh, _pr = _shares_from_yfinance("XYZ")
+            if _pr != want:
+                f.append(f"N120: last-resort price must be {why} ({want}), got {_pr}")
+        _sys.modules["yfinance"] = _types.SimpleNamespace(
+            Ticker=lambda t: _T(pd.DataFrame({"Close": [float("nan")]}, index=_ix), {"previousClose": 97.0}))
+        _g, _rh = globals(), _regular_hours_now
+        try:                                               # force the clock both ways (review 12-03: not wall-clock dependent)
+            _g["_regular_hours_now"] = lambda *a: False
+            _sh, _pr = _shares_from_yfinance("XYZ")
+            if _pr != 97.0:
+                f.append(f"N120: outside regular hours a live quote is never used (got {_pr})")
+            _g["_regular_hours_now"] = lambda *a: True
+            _sh, _pr = _shares_from_yfinance("XYZ")
+            if _pr != 999.0:
+                f.append(f"N120: in regular hours, with no close or NAV, the live quote is used (got {_pr})")
+        finally:
+            _g["_regular_hours_now"] = _rh
+    finally:
+        if _real_yf is not None:
+            _sys.modules["yfinance"] = _real_yf
+        else:
+            _sys.modules.pop("yfinance", None)
+    from datetime import datetime as _dt
+    if _regular_hours_now(_dt(2026, 12, 2, 21, 30)) or _regular_hours_now(_dt(2026, 12, 3, 1, 30)) \
+            or not _regular_hours_now(_dt(2026, 12, 2, 15, 0)) or _regular_hours_now(_dt(2026, 11, 27, 18, 30)):
+        f.append("N120: regular hours are 09:30 to the close, ET (UTC-naive inputs)")
     return {"ok": not f, "failures": f,
             "quality": {k: (x["trustworthy"], x["aum_update_rate"], x["price_mirror_corr"]) for k, x in q.items()}}
 
