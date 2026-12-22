@@ -737,7 +737,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-16,HYG,235400000.0,75.97121,thirdparty_stockanalysis,228824407.0,2.79,True,
 2026-12-17,HYG,235400000.0,75.9155,thirdparty_stockanalysis,228992328.0,2.72,True,
 2026-12-18,HYG,238200000.0,76.11924,thirdparty_stockanalysis,228379409.0,4.12,True,
-2026-12-21,HYG,239600000.0,76.11924,thirdparty_stockanalysis,228379409.0,4.68,True,
+2026-12-21,HYG,236100000.0,76.11924,thirdparty_stockanalysis,228379409.0,3.27,True,
 2026-09-10,IAI,7291241.785649767,193.30196,aum_implied,,,True,
 2026-09-11,IAI,7430476.274728449,189.67981,aum_implied,,,True,
 2026-09-14,IAI,7396192.424143194,190.55904,aum_implied,,,True,
@@ -888,7 +888,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-16,IBB,53750000.0,214.99698,thirdparty_stockanalysis,54159021.0,0.76,True,
 2026-12-17,IBB,53750000.0,217.8978,thirdparty_stockanalysis,53438015.0,0.58,True,
 2026-12-18,IBB,54200000.0,221.84016,thirdparty_stockanalysis,52488359.0,3.16,True,
-2026-12-21,IBB,53250000.0,221.84016,thirdparty_stockanalysis,52488359.0,1.43,True,
+2026-12-21,IBB,54200000.0,221.84016,thirdparty_stockanalysis,52488359.0,3.16,True,
 2026-09-10,IGV,153181974.0736841,102.76354,aum_implied,,,True,
 2026-09-11,IGV,154537590.18688896,101.86209,aum_implied,,,True,
 2026-09-14,IGV,154978873.8142038,101.57205,aum_implied,,,True,
@@ -957,7 +957,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-16,IGV,120650000.0,96.65538,thirdparty_stockanalysis,124066475.0,2.83,True,
 2026-12-17,IGV,120650000.0,97.9447,thirdparty_stockanalysis,122433294.0,1.48,True,
 2026-12-18,IGV,123200000.0,101.14001,thirdparty_stockanalysis,118565267.0,3.76,True,
-2026-12-21,IGV,123350000.0,101.14001,thirdparty_stockanalysis,118565267.0,3.88,True,
+2026-12-21,IGV,123800000.0,101.14001,thirdparty_stockanalysis,118565267.0,4.23,True,
 2026-09-10,IHI,67181113.0917994,51.70481,aum_implied,,,True,
 2026-09-11,IHI,68231677.60487351,50.90871,aum_implied,,,True,
 2026-09-14,IHI,68257594.96382153,50.88938,aum_implied,,,True,
@@ -1523,6 +1523,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-16,KMLM,16200002.0,29.38,issuer_kraneshares,16423672.0,1.38,True,16200000.0
 2026-12-17,KMLM,16150002.0,29.44,issuer_kraneshares,16390200.0,1.49,True,16200000.0
 2026-12-18,KMLM,16150002.0,29.44,issuer_kraneshares,16390200.0,1.49,True,16149999.999999998
+2026-12-21,KMLM,16150002.0,29.44,issuer_kraneshares,16390200.0,1.49,True,16149999.999999998
 2026-06-29,KRE,62052585.0,74.769475,issuer_spdr,,,True,
 2026-06-30,KRE,63352585.0,74.822572,issuer_spdr,,,True,
 2026-07-01,KRE,67752585.0,76.167917,issuer_spdr,,,True,
