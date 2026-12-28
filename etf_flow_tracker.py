@@ -1,6 +1,12 @@
 """
-etf_flow_tracker.py  (v2.5 — November 2026)
+etf_flow_tracker.py  (v2.7 — December 2026)
 ──────────────────────────────────────────────────────────────────────────────
+v2.7 (2026-12-28, N150 / N158): the 20-session price change counts payouts
+  (PDBC's December distributions read as -37.9%; holders were up about 1.5%)
+  and uses each session's own close (relay rows were often stored with the
+  prior session's price). check_prices() re-reads recent rows after every poll
+  and keeps payouts and checked closes in the store. A one-day fall of 15%+
+  with no payout on record is not labelled. aum_implied prices are untouched.
 v2.5 (2026-11-07, fix_status N36): split detection no longer needs shares and
   price to offset on the same row. SOXX and ITA split 3-for-1 on 2026-11-05;
   the relay posted the new share count a session after the price adjusted,
@@ -932,7 +938,207 @@ def _upsert(store: str, new: pd.DataFrame) -> pd.DataFrame:
     else:
         out, mask = new, np.ones(len(new), dtype=bool)
     out = normalize_sessions(out, mask).sort_values(["ticker", "date"]).reset_index(drop=True)
+    if os.path.exists(store):
+        out = _carry_checked(hist, out)
     out.to_csv(store, index=False)
+    return out
+
+
+# ── Checked closes and payouts (v2.7, N150 / N158) ───────────────────────────
+# N158: a relay row was often stored with the PRIOR session's price (Yahoo's
+# close for the session was still blank at the poll, so the fund's last NAV or
+# previousClose was used). N150: the 20-session price change ignored payouts,
+# so PDBC's December distributions read as a 38% fall and SGOV's monthly payout
+# as "price down". After each poll, recent rows are re-read against Yahoo's
+# unadjusted closes and payouts; the price change then counts payouts.
+PAYOUT_COL = "payout"                 # $ per share, ex-date = this session; NaN = never checked
+PRICE_SRC_COL = "price_source"        # "yahoo_close" once the row's price is that session's own close
+CHECKED_CLOSE = "yahoo_close"
+HEAL_SESSIONS = 45                    # sessions re-read on every poll (covers the 20-session window twice)
+HEAL_RATIO = (0.6, 1.67)              # a close further than this from the stored price is not written over it
+MOVED_PAYOUT_SESSIONS = 4             # how far back a payout first booked on a later row can have its true ex-date
+MAX_TRIM = 2                          # newest sessions a return may stop short of when their close is not posted
+UNPOSTED_DROP = -15.0                 # one-day fall (%) with no payout on record: price change not trusted
+
+
+def _carry_checked(old: pd.DataFrame, out: pd.DataFrame) -> pd.DataFrame:
+    """A later poll replaces a session's row. Keep what was already checked for
+    that session: its payout, and its own close (Yahoo blanks the close in the
+    evening, so the later poll can be the worse one)."""
+    if old is None or old.empty or PAYOUT_COL not in old.columns:
+        return out
+    out = out.copy()
+    for c in (PAYOUT_COL, PRICE_SRC_COL):
+        if c not in out.columns:
+            out[c] = np.nan if c == PAYOUT_COL else None
+    out[PRICE_SRC_COL] = out[PRICE_SRC_COL].astype(object)
+    k = old.drop_duplicates(["ticker", "date"], keep="last").set_index(["ticker", "date"])
+    for i in out.index[out[PAYOUT_COL].isna()]:
+        key = (out.at[i, "ticker"], out.at[i, "date"])
+        if key not in k.index:
+            continue
+        o = k.loc[key]
+        out.at[i, PAYOUT_COL] = o[PAYOUT_COL]
+        if (o.get(PRICE_SRC_COL) == CHECKED_CLOSE and out.at[i, PRICE_SRC_COL] != CHECKED_CLOSE
+                and _price_healable(out.at[i, "shares_source"])):
+            out.at[i, "price"], out.at[i, PRICE_SRC_COL] = o["price"], CHECKED_CLOSE
+    return out
+
+
+def _price_healable(source) -> bool:
+    """Relay and issuer-page rows only. SPDR history rows carry the issuer's own
+    dated NAV; an aum_implied row's price must stay the one its share estimate
+    was divided by, or a frozen AUM would look alive."""
+    s = str(source)
+    return s.startswith(REPORTED_PREFIXES) and s != "issuer_spdr"
+
+
+def _yahoo_closes_payouts(tickers: list[str]) -> dict:
+    """{ticker: DataFrame(close, payout, split)} indexed by ISO session date."""
+    import yfinance as yf
+    raw = yf.download(sorted(tickers), period="6mo", interval="1d", auto_adjust=False, actions=True,
+                      progress=False, threads=True, group_by="ticker", timeout=40)
+    out = {}
+    if raw is None or raw.empty:
+        return out
+    last = session_for()                       # never a bar for a session that has not closed
+    for tk in tickers:
+        try:
+            d = raw[tk] if isinstance(raw.columns, pd.MultiIndex) else raw
+            zero = pd.Series(0.0, index=d.index)
+            f = pd.DataFrame({"close": pd.to_numeric(d["Close"], errors="coerce"),
+                              "payout": _payouts(d, zero),
+                              "split": pd.to_numeric(d.get("Stock Splits", zero), errors="coerce").fillna(0.0)})
+            f.index = [str(x)[:10] for x in f.index]
+            f = f[f.index <= last]
+            if f["close"].notna().sum() >= 5:  # an empty column block is a failed download, not a quiet fund
+                out[tk] = f
+        except Exception as e:
+            _log_error(tk, "price_check", e)
+    return out
+
+
+def _payouts(d: pd.DataFrame, zero: pd.Series) -> pd.Series:
+    """Dividends plus capital gains. Yahoo sometimes already includes the gain in
+    Dividends: when it could, take whichever of the two totals leaves the smaller
+    ex-date move, so a gain is never counted twice."""
+    div = pd.to_numeric(d["Dividends"], errors="coerce").fillna(0.0)
+    cg = pd.to_numeric(d.get("Capital Gains", zero), errors="coerce").fillna(0.0)
+    out = div + cg
+    close = pd.to_numeric(d["Close"], errors="coerce")
+    prev = close.ffill().shift(1)
+    for i in np.flatnonzero(((cg > 0) & (div >= cg)).to_numpy()):
+        c, p0 = close.iloc[i], prev.iloc[i]
+        if not (c == c and p0 == p0) or abs(c + div.iloc[i] - p0) <= abs(c + out.iloc[i] - p0):
+            out.iloc[i] = div.iloc[i]
+    return out
+
+
+def check_prices(store: str = DEFAULT_STORE, fetch=None) -> dict:
+    """Re-read the last HEAL_SESSIONS sessions of every fund: put each session's
+    own close on relay / issuer-page rows and record payouts on their ex-date.
+    Rows from before a split are left alone. A close too far from the stored
+    price is refused and reported, never written."""
+    rep = {"funds": 0, "prices_corrected": 0, "payouts": 0, "skipped_split": [], "no_data": [], "refused": []}
+    if not os.path.exists(store):
+        return rep
+    df = normalize_sessions(pd.read_csv(store))
+    for c in (PAYOUT_COL, PRICE_SRC_COL):
+        if c not in df.columns:
+            df[c] = np.nan if c == PAYOUT_COL else None
+    df[PRICE_SRC_COL] = df[PRICE_SRC_COL].astype(object)
+    df["price"] = df["price"].astype(float)
+    tickers = sorted(df["ticker"].unique())
+    data = (fetch or _yahoo_closes_payouts)(tickers) or {}
+    for tk in tickers:
+        y = data.get(tk)
+        if y is None or y.empty:
+            rep["no_data"].append(tk)
+            continue
+        # Yahoo restates closes from before a split; the stored shares are not restated. Only rows
+        # from the split date on are comparable.
+        sp = [d for d, v in y["split"].fillna(0).items() if v != 0]
+        since = max(sp) if sp else ""
+        if sp:
+            rep["skipped_split"].append(f"{tk} before {since}")
+        rep["funds"] += 1
+        g = df[df["ticker"] == tk].sort_values("date")
+        idx, dates = list(g.index), list(g["date"].astype(str))
+        first = max(0, len(idx) - HEAL_SESSIONS)
+        for k in range(first, len(idx)):
+            i, d = idx[k], dates[k]
+            if d < since:
+                continue
+            if d in y.index:
+                c = y.at[d, "close"]
+                if c == c and c > 0 and _price_healable(df.at[i, "shares_source"]):
+                    r = c / df.at[i, "price"] if df.at[i, "price"] else np.nan
+                    if r == r and HEAL_RATIO[0] < r < HEAL_RATIO[1]:
+                        if abs(r - 1) > 1e-6:
+                            rep["prices_corrected"] += 1
+                        df.at[i, "price"], df.at[i, PRICE_SRC_COL] = float(c), CHECKED_CLOSE
+                    else:
+                        rep["refused"].append(f"{tk} {d}")
+            # payouts with an ex-date after the prior stored session, up to this one
+            prev = dates[k - 1] if k else ""
+            if y.index.min() <= d and y.index.max() >= d:
+                in_ = y[(y.index > prev) & (y.index <= d)] if prev else y[y.index == d]
+                p = float(in_["payout"].sum())
+                old = df.at[i, PAYOUT_COL]
+                keep = p == 0 and old == old and old > 0      # a blank never erases a payout on record ...
+                if keep:                                      # ... unless Yahoo now dates it to a nearby session
+                    near = pd.concat([y[y.index <= prev]["payout"].iloc[-MOVED_PAYOUT_SESSIONS:] if prev else y["payout"].iloc[:0],
+                                      y[y.index > d]["payout"].iloc[:MOVED_PAYOUT_SESSIONS]])
+                    keep = not bool((near.sub(old).abs() < 1e-6).any())
+                if not keep:
+                    df.at[i, PAYOUT_COL] = p
+                rep["payouts"] += int(p > 0)
+    df.sort_values(["ticker", "date"]).to_csv(store, index=False)
+    return rep
+
+
+def window_price_change(g: pd.DataFrame, window: int = 20) -> dict:
+    """The fund's return over the flow window, payouts counted.
+    {total, price_only, start, end, note, ok}. `g` = one ticker from
+    compute_flows (split-adjusted), sorted by date. ok=False: do not label."""
+    out = {"total": np.nan, "price_only": np.nan, "start": "", "end": "", "note": "", "ok": False}
+    w = g.iloc[-window - 1:]
+    w = w[w["price"].notna()]
+    if len(w) < 2:
+        out["note"] = "no usable prices"
+        return out
+    notes = []
+    if PRICE_SRC_COL in w.columns:
+        good = (w[PRICE_SRC_COL] == CHECKED_CLOSE) | ~w["shares_source"].map(_price_healable)
+        if good.any() and not bool(good.iloc[-1]):      # newest close not posted yet: stop at the last checked one
+            last_good = int(np.flatnonzero(good.to_numpy())[-1])
+            short = len(good) - 1 - last_good
+            if last_good >= 1 and short <= MAX_TRIM:
+                w, good = w.iloc[:last_good + 1], good.iloc[:last_good + 1]
+                if short > 1:
+                    notes.append(f"stops {short} sessions early: newer closes not posted")
+            else:
+                out["note"] = f"no checked close for the last {short} sessions"
+                return out
+        if not (bool(good.iloc[0]) and bool(good.iloc[-1])):
+            notes.append("close not checked")
+    else:
+        notes.append("close not checked")
+    px = w["price"].astype(float).to_numpy()
+    pay = w[PAYOUT_COL].astype(float).to_numpy() if PAYOUT_COL in w.columns else np.full(len(w), np.nan)
+    if np.isnan(pay[1:]).any():
+        notes.append("payouts not checked")
+    p = np.nan_to_num(pay)
+    total = px[-1] / px[0] * float(np.prod(1 + p[1:] / px[1:])) - 1
+    step = (px[1:] + p[1:]) / px[:-1] - 1
+    out.update(total=total * 100, price_only=(px[-1] / px[0] - 1) * 100,
+               start=str(pd.Timestamp(w["date"].iloc[0]).date()), end=str(pd.Timestamp(w["date"].iloc[-1]).date()))
+    worst = int(np.argmin(step))
+    if step[worst] * 100 <= UNPOSTED_DROP and p[worst + 1] == 0:
+        out["note"] = (f"one-day fall of {step[worst] * 100:.0f}% on {pd.Timestamp(w['date'].iloc[worst + 1]).date()} "
+                       "with no payout on record: a payout may not be posted yet")
+        return out
+    out["note"], out["ok"] = "; ".join(notes), True
     return out
 
 
@@ -996,6 +1202,16 @@ def snapshot_all(tickers: list[str] | None = None,
     os.makedirs(os.path.dirname(store) or ".", exist_ok=True)
 
     out = _upsert(store, new)
+    try:                                   # v2.7: each session's own close, and payouts
+        rep = check_prices(store)
+        print(f"[etf_flow] price check: {rep['funds']} funds, {rep['prices_corrected']} closes corrected, "
+              f"{rep['payouts']} payouts on record"
+              + (f"; no data: {', '.join(rep['no_data'])}" if rep["no_data"] else "")
+              + (f"; split, skipped: {', '.join(rep['skipped_split'])}" if rep["skipped_split"] else "")
+              + (f"; refused: {', '.join(rep['refused'][:8])}" if rep["refused"] else ""))
+    except Exception as e:
+        print(f"::warning::ETF price check failed ({type(e).__name__}: {e}); stored prices kept, "
+              "price changes are marked unchecked")
 
     sources_used = new["shares_source"].value_counts().to_dict()
     print(f"[etf_flow] stored {len(new)} snapshots; history now {len(out)} rows. "
@@ -1208,6 +1424,7 @@ def _split_adjust(g: pd.DataFrame) -> pd.DataFrame:
         if n is None:
             continue
         px = g["price"].astype(float)
+        pay = g[PAYOUT_COL].astype(float) if PAYOUT_COL in g.columns else None
         hi = min(n_rows - 1, j + SPLIT_LOOK)
         ref = px.iloc[hi]
         if not (ref == ref) or ref <= 0:
@@ -1237,6 +1454,8 @@ def _split_adjust(g: pd.DataFrame) -> pd.DataFrame:
             if col in g.columns:
                 g.loc[:j - 1, col] = g.loc[:j - 1, col].astype(float) * n
         for r in range(0, n_rows):
+            if pay is not None and (r < lo or (r <= hi and cls[r] == "pre")):
+                g.loc[r, PAYOUT_COL] = float(pay.iloc[r]) / n
             if r < lo:
                 g.loc[r, "price"] = float(px.iloc[r]) / n
             elif r <= hi:
@@ -1333,9 +1552,10 @@ def flow_vs_price_divergence(store: str = DEFAULT_STORE,
         g = g.sort_values("date")
         if len(g) < window + 1:
             continue
-        _pw = g["price"].iloc[-window - 1:]
-        _pw = _pw[_pw.notna()]                      # v2.5: skip a half-adjusted split bar
-        px_chg = (float(_pw.iloc[-1] / _pw.iloc[0] - 1) * 100) if len(_pw) > 1 else np.nan
+        pc = window_price_change(g, window)         # v2.7: payouts counted, each session's own close
+        px_chg = pc["total"]
+        px_info = {"price_only_pct": round(pc["price_only"], 2), "price_from": pc["start"],
+                   "price_to": pc["end"], "price_note": pc["note"]}
         q = ticker_quality(g)
         if not q["trustworthy"]:
             # Sept 2026: a stale-AUM series says nothing about flow. Report it
@@ -1345,7 +1565,7 @@ def flow_vs_price_divergence(store: str = DEFAULT_STORE,
                          "price_chg_pct": round(px_chg, 2),
                          "net_flow_usd": np.nan, "net_flow_pct_aum": np.nan,
                          "verdict": f"UNRELIABLE — {q['reason']}",
-                         "divergence": False})
+                         "divergence": False, **px_info})
             continue
         flow = float(g["net_flow"].iloc[-window:].sum(skipna=True))
         _aw = g["aum"].iloc[-window - 1:].dropna()
@@ -1360,13 +1580,16 @@ def flow_vs_price_divergence(store: str = DEFAULT_STORE,
             verdict = "ACCUMULATION (price down, money in)"
         else:
             verdict = "CONFIRMED DOWNTREND"
+        if not pc["ok"]:                            # the flow is measured; only the price side is not
+            px_chg, verdict = np.nan, f"PRICE NOT VERIFIED — {pc['note']}"
+            px_info["price_note"] = ""
 
         rows.append({"ticker": tk, "days": len(g),
                      "price_chg_pct": round(px_chg, 2),
                      "net_flow_usd": round(flow, 0),
                      "net_flow_pct_aum": round(flow_pct, 2) if flow_pct == flow_pct else np.nan,
                      "verdict": verdict,
-                     "divergence": verdict.startswith(("DISTRIBUTION", "ACCUMULATION"))})
+                     "divergence": verdict.startswith(("DISTRIBUTION", "ACCUMULATION")), **px_info})
 
     df = pd.DataFrame(rows)
     return df.sort_values("net_flow_pct_aum", ascending=False) if not df.empty else df
@@ -2046,6 +2269,99 @@ def selftest() -> dict:
     if _regular_hours_now(_dt(2026, 12, 2, 21, 30)) or _regular_hours_now(_dt(2026, 12, 3, 1, 30)) \
             or not _regular_hours_now(_dt(2026, 12, 2, 15, 0)) or _regular_hours_now(_dt(2026, 11, 27, 18, 30)):
         f.append("N120: regular hours are 09:30 to the close, ET (UTC-naive inputs)")
+    # ── v2.7 (N150 / N158): own closes, payouts, and a price change that counts them ──
+    import tempfile as _tf27
+    _d27 = [x.date().isoformat() for x in pd.bdate_range("2026-11-30", periods=8)]
+    def _w27(tk, px, sh, src="thirdparty_stockanalysis"):
+        return [{"date": d, "ticker": tk, "shares_outstanding": v, "price": p, "shares_source": src, SESSION_COL: True}
+                for d, p, v in zip(_d27, px, sh)]
+    _sh27 = [1e6, 1.01e6, 1.02e6, 1.03e6, 1.04e6, 1.05e6, 1.06e6, 1.07e6]
+    _st27 = os.path.join(_tf27.mkdtemp(), "h.csv")
+    pd.DataFrame(_w27("PAY", [20, 20, 20, 15, 15, 15, 15, 15], _sh27)              # $5 payout on day 4
+                 + _w27("LAG", [100, 100, 101, 102, 103, 104, 105, 106], _sh27)    # each price one session behind
+                 + _w27("AUM", [10, 10.5, 11, 10, 10.2, 10.4, 10.1, 10.3], _sh27, "aum_implied")
+                 + _w27("NAV", [50, 50, 50, 50, 50, 50, 50, 50.5], _sh27, "issuer_spdr")
+                 + _w27("SPL", [30, 30, 10.5] + [10.5] * 5, _sh27) + _w27("GAP", [20, 20, 20, 15, 15, 15, 15, 15], _sh27)
+                 ).to_csv(_st27, index=False)
+    def _y27(px, pay=None, split=None, blank=()):
+        fr = pd.DataFrame({"close": [float(x) for x in px], "payout": 0.0, "split": 0.0}, index=_d27)
+        for k_, v_ in (pay or {}).items():
+            fr.loc[_d27[k_], "payout"] = v_
+        for k_, v_ in (split or {}).items():
+            fr.loc[_d27[k_], "split"] = v_
+        for k_ in blank:
+            fr.loc[_d27[k_], "close"] = np.nan
+        return fr
+    _f27 = {"PAY": _y27([20, 20, 20, 15.2, 15.2, 15.2, 15.2, 15.2], {3: 5.0}),
+            "LAG": _y27([100, 101, 102, 103, 104, 105, 106, 90], blank=(7,)),
+            "AUM": _y27([12] * 8), "NAV": _y27([50.2] * 8, {5: 0.5}), "SPL": _y27([10] * 8, split={2: 3.0}),
+            "GAP": _y27([20, 20, 20, 15, 15, 15, 15, 15])}
+    _r27 = check_prices(_st27, fetch=lambda t: _f27)
+    _q27 = pd.read_csv(_st27).set_index(["ticker", "date"])
+    if abs(_q27.loc[("LAG", _d27[3]), "price"] - 103) > 1e-9 or _q27.loc[("LAG", _d27[3]), PRICE_SRC_COL] != CHECKED_CLOSE:
+        f.append("N158: a relay row must carry its own session's close")
+    if abs(_q27.loc[("LAG", _d27[7]), "price"] - 106) > 1e-9 or _q27.loc[("LAG", _d27[7]), PRICE_SRC_COL] == CHECKED_CLOSE:
+        f.append("N158: a blank close must leave the stored price, unchecked")
+    if abs(_q27.loc[("AUM", _d27[2]), "price"] - 11) > 1e-9:
+        f.append("N158: an aum_implied row's price must not change (it would make a frozen AUM look alive)")
+    if abs(_q27.loc[("NAV", _d27[2]), "price"] - 50) > 1e-9 or abs(_q27.loc[("NAV", _d27[5]), PAYOUT_COL] - 0.5) > 1e-9:
+        f.append("N158: SPDR NAV rows keep the issuer's price and still record payouts")
+    if not _r27["skipped_split"] or abs(_q27.loc[("SPL", _d27[1]), "price"] - 30) > 1e-9 \
+            or _q27.loc[("SPL", _d27[1]), PAYOUT_COL] == 0 or abs(_q27.loc[("SPL", _d27[4]), "price"] - 10) > 1e-9:
+        f.append("rows before a split stay as stored; rows from the split on are checked")
+    _fl27 = compute_flows(_st27)
+    _g27 = lambda t: _fl27[_fl27["ticker"] == t].sort_values("date").reset_index(drop=True)
+    _p27 = window_price_change(_g27("PAY"), 7)
+    if abs(_p27["total"] - (15.2 / 20 * (1 + 5 / 15.2) - 1) * 100) > 1e-6 or not _p27["ok"] or abs(_p27["price_only"] + 24) > 1e-6:
+        f.append(f"N150: the price change must count the payout: {_p27}")
+    _l27 = window_price_change(_g27("LAG"), 7)
+    if _l27["end"] != _d27[6] or abs(_l27["total"] - 6.0) > 1e-6:
+        f.append(f"N158: with the newest close blank, stop at the last checked session: {_l27}")
+    _dv27 = flow_vs_price_divergence(_st27, window=7).set_index("ticker")
+    if _dv27.loc["PAY", "verdict"] != "CONFIRMED UPTREND" or bool(_dv27.loc["PAY", "divergence"]):
+        f.append(f"N150: a payout is not a price fall: {_dv27.loc['PAY'].to_dict()}")
+    if not str(_dv27.loc["GAP", "verdict"]).startswith("PRICE NOT VERIFIED") or bool(_dv27.loc["GAP", "divergence"]) \
+            or not _dv27.loc["GAP", "net_flow_pct_aum"] > 0 or _dv27.loc["GAP", "price_chg_pct"] == _dv27.loc["GAP", "price_chg_pct"]:
+        f.append(f"N150: a 25% one-day fall with no payout must not be labelled: {_dv27.loc['GAP', 'verdict']}")
+    # review 2026-12-27: a gain already inside Dividends is not added again; a separate one is
+    _ix27 = pd.to_datetime(_d27[:3])
+    _pf = lambda c_, dv_, cg_: _payouts(pd.DataFrame({"Close": c_, "Dividends": [0, dv_, 0], "Capital Gains": [0, cg_, 0]}, index=_ix27),
+                                        pd.Series(0.0, index=_ix27)).iloc[1]
+    if _pf([100.0, 95.0, 95.0], 5.0, 4.0) != 5.0 or _pf([100.0, 91.0, 91.0], 5.0, 4.0) != 9.0 or _pf([100.0, 95.0, 95.0], 1.0, 4.0) != 5.0:
+        f.append("a capital gain must be counted once: inside Dividends, or on top of it")
+    # a payout booked on the next row moves to its own row when that row is filled in later
+    _sm = os.path.join(_tf27.mkdtemp(), "h.csv")
+    _all = _w27("MOV", [20] * 8, _sh27, "issuer_spdr")
+    pd.DataFrame(_all[:3] + _all[4:]).to_csv(_sm, index=False)
+    _fm = lambda t: {"MOV": _y27([20] * 8, {3: 1.0})}
+    check_prices(_sm, fetch=_fm)
+    _upsert(_sm, pd.DataFrame(_all[3:4]))
+    check_prices(_sm, fetch=_fm)
+    _mv = pd.read_csv(_sm).set_index("date")[PAYOUT_COL]
+    if _mv.sum() != 1.0 or _mv[_d27[3]] != 1.0:
+        f.append(f"a payout must be on record once: {_mv.to_dict()}")
+    check_prices(_sm, fetch=lambda t: {"MOV": _y27([20] * 8, {4: 1.0})})        # Yahoo moves the ex-date one session later
+    _mv = pd.read_csv(_sm).set_index("date")[PAYOUT_COL]
+    if _mv.sum() != 1.0 or _mv[_d27[4]] != 1.0:
+        f.append(f"a re-dated payout must move, not repeat: {_mv.to_dict()}")
+    # several nights without a checked close: no label on an old return
+    _go = _g27("LAG").copy()
+    _go.loc[3:, PRICE_SRC_COL] = None
+    _g2 = _g27("LAG").copy()
+    _g2.loc[6:, PRICE_SRC_COL] = None
+    if window_price_change(_go, 7)["ok"] or "stops 2 sessions early" not in window_price_change(_g2, 7)["note"]:
+        f.append("a return may stop at most two sessions short, and must say so")
+    # a later poll (close blank again) must not undo a checked close or a payout
+    _upsert(_st27, pd.DataFrame(_w27("PAY", [99] * 8, _sh27) + _w27("NAV", [51] * 8, _sh27, "issuer_spdr")))
+    _k27 = pd.read_csv(_st27).set_index(["ticker", "date"])
+    if abs(_k27.loc[("PAY", _d27[3]), "price"] - 15.2) > 1e-9 or abs(_k27.loc[("PAY", _d27[3]), PAYOUT_COL] - 5) > 1e-9:
+        f.append("N158: a later poll must keep the checked close and the payout")
+    if abs(_k27.loc[("NAV", _d27[5]), "price"] - 51) > 1e-9 or abs(_k27.loc[("NAV", _d27[5]), PAYOUT_COL] - 0.5) > 1e-9:
+        f.append("N158: a re-seeded SPDR row takes the new NAV and keeps its payout")
+    check_prices(_st27, fetch=lambda t: {"PAY": _y27([20, 20, 20, 15.2, 15.2, 15.2, 15.2, 15.2])})
+    if abs(pd.read_csv(_st27).set_index(["ticker", "date"]).loc[("PAY", _d27[3]), PAYOUT_COL] - 5) > 1e-9:
+        f.append("N150: a blank must never erase a payout on record")
+
     return {"ok": not f, "failures": f,
             "quality": {k: (x["trustworthy"], x["aum_update_rate"], x["price_mirror_corr"]) for k, x in q.items()}}
 

@@ -1,6 +1,8 @@
 """
-flow_map.py  (v1.3 — November 2026)
+flow_map.py  (v1.3.1 — December 2026)
 ──────────────────────────────────
+v1.3.1 (2026-12-28, N150/N151): price change counts payouts; the steps name the
+  O11 engine, which sets the model book, instead of the retired regime weights.
 v1.3 (2026-11-01, fix_status N17): market_card(summary) turns the verdict into
   the Money Flow dashboard's headline "Money flow (Tier A)" banner (state,
   colour, the reading, the first recommended step). It replaces the old
@@ -177,9 +179,12 @@ def fund_flows(flows: pd.DataFrame, window: int, quality_fn=None) -> pd.DataFram
             # % of AUM at the START of the window: dividing by today's AUM
             # overstates a fund that shrank (or grew) during the window.
             aum0 = float(g["aum"].iloc[-window - 1]) if len(g) > window else float(g["aum"].iloc[0])
-            ref = g["price"].iloc[-window - 1] if len(g) > window else g["price"].iloc[0]
-            px = float(g["price"].iloc[-1] / ref - 1) * 100 if ref else np.nan
-            if flow >= 0 and px >= 0:
+            from etf_flow_tracker import window_price_change   # N150: payouts counted, own closes
+            pc = window_price_change(g, window)
+            px = pc["total"]
+            if not pc["ok"] or px != px:
+                agree = f"price not verified ({pc['note']})"
+            elif flow >= 0 and px >= 0:
                 agree = "confirmed ↑ (price up, money in)"
             elif flow < 0 and px < 0:
                 agree = "confirmed ↓ (price down, money out)"
@@ -403,8 +408,8 @@ def recommended_steps(state: str, kind: str, r: dict, sd, sessions: int, missing
         return ["Level 2 is BLOCKED, not neutral: too few measured funds to compare stocks with safe assets. "
                 "Do not use market-wide flow to confirm or deny anything until coverage returns."]
     if state == "borderline":
-        steps.append("Model portfolio: treat Level 2 as unconfirmed. Hold the regime's weights; make no add or "
-                     "cut justified by market-wide flow (checklist v4 Step 5: flow never overrides the regime).")
+        steps.append("Model portfolio: treat Level 2 as unconfirmed. Keep the book the O11 engine sets; make no "
+                     "add or cut justified by market-wide flow (flow never overrides the engine).")
         steps.append("Swing book: market-wide flow cannot serve as the Tier A confirmation leg today. Score each "
                      "candidate's Tier A leg on its own fund's creations.")
         if sd and s is not None:
@@ -421,16 +426,16 @@ def recommended_steps(state: str, kind: str, r: dict, sd, sessions: int, missing
         steps.append(f"Re-check after the next poll ({sessions} session{'s' if sessions != 1 else ''} at "
                      f"borderline so far). Log the day's reading; do not act on it.")
     elif kind in ("new_money", "into_stocks"):
-        steps.append("Model portfolio: flow confirms money entering stocks. That confirms a risk-on regime tilt; "
-                     "it never raises equity weights on its own (flow does not override the regime).")
+        steps.append("Model portfolio: money is entering stocks. That is context only: the O11 engine sets the book, "
+                     "and flow never changes it.")
         steps.append("Swing book: supports long candidates whose own fund shows creations. Each Tier A leg is "
                      "still scored per ticker.")
         if sd and s is not None:
             steps.append(f"Invalidated when the stock reading falls below {MATERIAL_PCT + sd:+.2f}% "
                          f"(back to borderline); today {s:+.2f}%.")
     elif kind == "out_of_stocks":
-        steps.append("Model portfolio: money is leaving stocks for Treasuries and cash. Under a risk-on regime "
-                     "this is a contradiction to log and watch, not a cut (Step 5). Cross-check section 1A's "
+        steps.append("Model portfolio: money is leaving stocks for Treasuries and cash. The O11 engine "
+                     "sets the book, so this is something to log and watch, not a cut. Cross-check section 1A's "
                      "distance to stress and the credit lane.")
         steps.append("Swing book: no long is justified by market-wide flow; per-ticker Tier A legs still decide; "
                      "size by the regime multiple.")
@@ -443,7 +448,7 @@ def recommended_steps(state: str, kind: str, r: dict, sd, sessions: int, missing
                      "measured here.")
         steps.append("Swing book: no long is justified by market-wide flow; per-ticker legs still decide.")
     else:  # stocks_flat, firm
-        steps.append("No market-wide flow signal. Regime weights stand; use per-ticker Tier A flow only.")
+        steps.append("No market-wide flow signal. The O11 engine's book stands; use per-ticker Tier A flow only.")
     if r.get("stocks_ex_hedge") is not None and _dir(r["stocks_ex_hedge"]) != r["stocks_dir"]:
         steps.append(f"Lower confidence: without the hedging vehicles the stock reading is "
                      f"{r['stocks_ex_hedge']:+.2f}% ({_dir(r['stocks_ex_hedge'])}), against {s:+.2f}% "
@@ -962,7 +967,7 @@ def selftest() -> dict:
     _, v_b = verdict_for([fl("XLK", 0.1e6), fl("TLT", 0.5e6)], history=hist)      # +0.20%: 0.05 from the line
     if v_b.get("borderline") is not True or not v_b["verdict"].startswith("Borderline") or v_b["state"] != "borderline":
         f.append(f"a reading 0.05 from the line with a {sd_:.2f} typical day must be borderline: {v_b['verdict']}")
-    if not any("Hold the regime's weights" in x for x in v_b["steps"]) or \
+    if not any("Keep the book the O11 engine sets" in x for x in v_b["steps"]) or \
             not any(x.startswith("Resolves when") for x in v_b["steps"]):
         f.append(f"borderline steps must say hold the regime weights and what resolves it: {v_b['steps']}")
     up_ = MATERIAL_PCT + sd_
@@ -980,8 +985,8 @@ def selftest() -> dict:
     _, v_f = verdict_for([fl("XLK", 1.0e6), fl("TLT", 0.5e6)], history=hist)      # +2.0%: far past the line
     if v_f.get("borderline") is not False or v_f["state"] != "new_money" or v_f["verdict"].startswith("Borderline"):
         f.append(f"a reading many typical days past the line must be a firm call: {v_f['state']} {v_f['verdict']}")
-    if not any("never raises equity weights" in x for x in v_f["steps"]):
-        f.append(f"a firm into-stocks call must say it confirms but never raises weights: {v_f['steps']}")
+    if not any("flow never changes it" in x for x in v_f["steps"]):
+        f.append(f"a firm into-stocks call must say flow never changes the book: {v_f['steps']}")
     _, v_n = verdict_for([fl("XLK", 0.1e6), fl("TLT", 0.5e6)])                     # no history
     if v_n.get("borderline") is not None or not any("Typical day not measurable" in e for e in v_n["evidence"]):
         f.append("without enough history the borderline test must be skipped and say so")

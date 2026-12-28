@@ -101,7 +101,9 @@ def publish_summary(sector_df: pd.DataFrame | None = None,
         # series AND >= 80% of the 20-session window measured). Consumers that
         # score or act on a divergence must require it.
         keep = [c for c in ("ticker", "price_chg_pct", "net_flow_pct_aum",
-                            "verdict", "divergence", "measurable") if c in flow_divergence.columns]
+                            "verdict", "divergence", "measurable",
+                            # v2.7 (N150): price change counts payouts; the window it covers
+                            "price_only_pct", "price_from", "price_to", "price_note") if c in flow_divergence.columns]
         payload["flow_divergences"] = flow_divergence[keep].to_dict("records")
 
     if cot_table is not None and not cot_table.empty:

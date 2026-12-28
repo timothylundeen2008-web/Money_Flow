@@ -1842,6 +1842,13 @@ def credit_cycle_state(hy: Optional[pd.Series]) -> dict:
         prev = _cc_core(s.iloc[:-1])
         today["state"] = "RE_ENTRY" if prev["state"] == "TURN" else "RE_ENTRY_PENDING"
     today["action"] = _CC_ACTION[today["state"]]
+    # N154 (2026-12-28): WIDENING also covers "the high is under 10 sessions old". Once spreads are
+    # clearly off that high, say so; the state and the rule are unchanged.
+    if today["state"] == "WIDENING" and today["off_peak"] > CREDIT_NEAR_PEAK_PP:
+        today["label"] = "OFF THE HIGH, NOT CONFIRMED"
+        today["action"] = (f"Spreads are {today['off_peak']:.2f}pp below the {today['peak']:.2f}% high, but that high is "
+                           f"only {today['peak_age']} sessions old (the rule waits for {CREDIT_PEAK_AGE_MIN}). The turn "
+                           "is not confirmed: no cyclical, deep-value or small-cap adds yet.")
     if today["state"] in ("PEAK_FORMING",):
         today["action"] += (f" Off the {today['peak']:.2f}% high by {today['off_peak']:.2f}pp of "
                             f"{today['retrace_needed']:.2f}pp needed; 2-week change "
@@ -1876,6 +1883,14 @@ def selftest() -> dict:
     for _k in REGIMES:
         if _k != "transition_ambiguous" and (set(OVERLAY_ONLY_SLEEVES) & set(target_weights(_k, gate=False))):
             fails.append(f"C3 sleeves belong to transition_ambiguous only, found in {_k}")
+
+    # N154: a recent high that spreads have clearly left is described as such; the state is unchanged
+    _cc1 = credit_cycle_state(pd.Series([2.6] * 40 + [3.0, 3.4, 3.7, 3.91, 3.89, 3.71, 3.65, 3.57, 3.58, 3.55]))
+    if _cc1["state"] != "WIDENING" or "at or near" in _cc1["action"] or _cc1.get("label") != "OFF THE HIGH, NOT CONFIRMED":
+        fails.append(f"N154: 0.36pp off a 6-session-old high: {_cc1}")
+    _cc2 = credit_cycle_state(pd.Series([2.6] * 40 + [3.0, 3.4, 3.7, 3.91, 3.89]))
+    if _cc2["state"] != "WIDENING" or "at or near" not in _cc2["action"] or "label" in _cc2:
+        fails.append(f"N154: at the high the wording is unchanged: {_cc2}")
 
     # Deterministic price fixtures for the entry gate (no network in tests).
     import numpy as _np
