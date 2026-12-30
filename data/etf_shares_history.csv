@@ -1021,7 +1021,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-23,IGV,122200000.0,103.58000183105469,thirdparty_stockanalysis,115964437.0,5.1,True,,0.0,yahoo_close
 2026-12-24,IGV,124750000.0,104.87000274658203,thirdparty_stockanalysis,114325056.0,8.36,True,,0.0,yahoo_close
 2026-12-28,IGV,122950000.0,104.20999908447266,thirdparty_stockanalysis,114325056.0,7.02,True,,0.0,yahoo_close
-2026-12-29,IGV,122950000.0,104.66000366210938,thirdparty_stockanalysis,114957088.0,6.5,True,,0.0,yahoo_close
+2026-12-29,IGV,122300000.0,104.66000366210938,thirdparty_stockanalysis,114957088.0,6.0,True,,0.0,yahoo_close
 2026-09-10,IHI,67181113.0917994,51.70481,aum_implied,,,True,,,
 2026-09-11,IHI,68231677.60487351,50.90871,aum_implied,,,True,,,
 2026-09-14,IHI,68257594.96382153,50.88938,aum_implied,,,True,,,
@@ -1622,6 +1622,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-23,KMLM,15950002.0,28.100000381469727,issuer_kraneshares,17165688.0,7.62,True,15950000.0,0.0,yahoo_close
 2026-12-24,KMLM,15950002.0,27.8799991607666,issuer_kraneshares,17301093.0,8.47,True,15950000.0,0.0,yahoo_close
 2026-12-28,KMLM,15950002.0,28.1200008392334,issuer_kraneshares,17177910.0,7.7,True,15950000.0,0.0,yahoo_close
+2026-12-29,KMLM,15950002.0,28.09,issuer_kraneshares,17177910.0,7.7,True,15950000.0,0.0,
 2026-06-29,KRE,62052585.0,74.769475,issuer_spdr,,,True,,,
 2026-06-30,KRE,63352585.0,74.822572,issuer_spdr,,,True,,,
 2026-07-01,KRE,67752585.0,76.167917,issuer_spdr,,,True,,,
