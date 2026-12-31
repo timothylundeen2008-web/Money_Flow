@@ -1034,7 +1034,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,IGV,124750000.0,104.87000274658203,thirdparty_stockanalysis,114325056.0,8.36,True,,0.0,yahoo_close
 2026-12-28,IGV,122950000.0,104.20999908447266,thirdparty_stockanalysis,114325056.0,7.02,True,,0.0,yahoo_close
 2026-12-29,IGV,122300000.0,104.66000366210938,thirdparty_stockanalysis,114957088.0,6.0,True,,0.0,yahoo_close
-2026-12-30,IGV,122300000.0,105.58999633789062,thirdparty_stockanalysis,114508601.0,6.37,True,,0.0,yahoo_close
+2026-12-30,IGV,123550000.0,105.58999633789062,thirdparty_stockanalysis,114508601.0,7.32,True,,0.0,yahoo_close
 2026-09-10,IHI,67181113.0917994,51.70481,aum_implied,,,True,,,
 2026-09-11,IHI,68231677.60487351,50.90871,aum_implied,,,True,,,
 2026-09-14,IHI,68257594.96382153,50.88938,aum_implied,,,True,,,
@@ -2457,7 +2457,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,QQQ,702850000.0,680.8400268554688,thirdparty_stockanalysis,679339002.0,3.35,True,,0.0,yahoo_close
 2026-12-28,QQQ,693150000.0,678.6699829101562,thirdparty_stockanalysis,679339002.0,1.99,True,,0.0,yahoo_close
 2026-12-29,QQQ,693150000.0,674.719970703125,thirdparty_stockanalysis,681250490.0,1.72,True,,0.0,yahoo_close
-2026-12-30,QQQ,693150000.0,669.6300048828125,thirdparty_stockanalysis,685400393.0,1.12,True,,0.0,yahoo_close
+2026-12-30,QQQ,705000000.0,669.6300048828125,thirdparty_stockanalysis,685400393.0,2.78,True,,0.0,yahoo_close
 2026-08-04,RING,11500000.0,72.19000244140625,,,,True,,,
 2026-08-06,RING,11500000.0,78.0199966430664,,,,True,,,
 2026-08-10,RING,11500000.0,78.37999725341797,yfinance,,,True,,,
