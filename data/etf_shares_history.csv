@@ -717,6 +717,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,HACK,33250000.0,153.4199981689453,issuer_amplify,24724717.0,25.64,True,33250000.0,0.0,yahoo_close
 2026-12-29,HACK,33300000.0,156.25,issuer_amplify,24272933.0,27.11,True,33250000.0,0.0,yahoo_close
 2026-12-30,HACK,33300000.0,162.02999877929688,issuer_amplify,23419133.0,29.67,True,33299999.999999996,0.0,yahoo_close
+2026-12-31,HACK,33550000.0,161.8054,issuer_amplify,23419133.0,30.2,True,33299999.999999996,0.0,
 2026-08-04,HYG,195600000.0,79.55000305175781,,,,True,,,
 2026-08-06,HYG,195600000.0,79.45999908447266,,,,True,,,
 2026-08-10,HYG,195600000.0,79.4800033569336,yfinance,,,True,,,
@@ -1047,7 +1048,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IGV,122950000.0,104.20999908447266,thirdparty_stockanalysis,114325056.0,7.02,True,,0.0,yahoo_close
 2026-12-29,IGV,122300000.0,104.66000366210938,thirdparty_stockanalysis,114957088.0,6.0,True,,0.0,yahoo_close
 2026-12-30,IGV,123550000.0,105.58999633789062,thirdparty_stockanalysis,114508601.0,7.32,True,,0.0,yahoo_close
-2026-12-31,IGV,123550000.0,104.72000122070312,thirdparty_stockanalysis,113480792.0,8.15,True,,0.0,yahoo_close
+2026-12-31,IGV,123750000.0,104.72000122070312,thirdparty_stockanalysis,113480792.0,8.3,True,,0.0,yahoo_close
 2026-09-10,IHI,67181113.0917994,51.70481,aum_implied,,,True,,,
 2026-09-11,IHI,68231677.60487351,50.90871,aum_implied,,,True,,,
 2026-09-14,IHI,68257594.96382153,50.88938,aum_implied,,,True,,,
@@ -2232,7 +2233,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,PBJ,1850000.0,45.9900016784668,thirdparty_stockanalysis,1815821.0,1.85,True,,0.0,yahoo_close
 2026-12-29,PBJ,1850000.0,45.91999816894531,thirdparty_stockanalysis,1809501.0,2.19,True,,0.0,yahoo_close
 2026-12-30,PBJ,1850000.0,45.31999969482422,thirdparty_stockanalysis,1812261.0,2.04,True,,0.0,yahoo_close
-2026-12-31,PBJ,1850000.0,45.29999923706055,thirdparty_stockanalysis,1836264.0,0.74,True,,0.0,yahoo_close
+2026-12-31,PBJ,1870000.0,45.29999923706055,thirdparty_stockanalysis,1836264.0,1.8,True,,0.0,yahoo_close
 2026-09-03,PDBC,382682675.6302521,19.04,aum_implied,,,True,,,
 2026-09-04,PDBC,382682675.6302521,19.04,aum_implied,,,True,,,
 2026-09-08,PDBC,382682675.6302521,19.04,aum_implied,,,True,,,
