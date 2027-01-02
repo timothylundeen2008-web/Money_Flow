@@ -74,7 +74,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,AMLP,239460000.0,51.31999969482422,thirdparty_stockanalysis,230713075.0,3.65,True,,0.0,yahoo_close
 2026-12-29,AMLP,239460000.0,51.66999816894531,thirdparty_stockanalysis,231163083.0,3.46,True,,0.0,yahoo_close
 2026-12-30,AMLP,239460000.0,51.529998779296875,thirdparty_stockanalysis,229819185.0,4.03,True,,0.0,yahoo_close
-2026-12-31,AMLP,239430000.0,51.130001068115234,thirdparty_stockanalysis,230394054.0,3.77,True,,0.0,yahoo_close
+2026-12-31,AMLP,239430000.0,51.130001068115234,thirdparty_stockanalysis,232326529.0,2.97,True,,0.0,yahoo_close
 2026-09-10,DBA,45734026.24527654,29.11,aum_implied,,,True,,,
 2026-09-11,DBA,45484028.15169115,29.27,aum_implied,,,True,,,
 2026-09-14,DBA,46066349.619377166,28.9,aum_implied,,,True,,,
@@ -151,7 +151,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,DBA,46800000.0,25.5,thirdparty_stockanalysis,39711377.0,15.15,True,,0.0,yahoo_close
 2026-12-29,DBA,46800000.0,25.450000762939453,thirdparty_stockanalysis,40163174.0,14.18,True,,0.0,yahoo_close
 2026-12-30,DBA,46800000.0,25.43000030517578,thirdparty_stockanalysis,40163174.0,14.18,True,,0.0,yahoo_close
-2026-12-31,DBA,46800000.0,25.43000030517578,thirdparty_stockanalysis,40210499.0,14.08,True,,0.0,yahoo_close
+2026-12-31,DBA,46800000.0,25.43000030517578,thirdparty_stockanalysis,40257935.0,13.98,True,,0.0,yahoo_close
 2026-08-04,EEM,752400000.0,66.0,,,,True,,,
 2026-08-06,EEM,752400000.0,65.0199966430664,,,,True,,,
 2026-08-10,EEM,752400000.0,65.16999816894531,yfinance,,,True,,,
@@ -241,7 +241,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,EEM,468450000.0,56.77000045776367,thirdparty_stockanalysis,488599552.0,4.3,True,,0.0,yahoo_close
 2026-12-29,EEM,468450000.0,56.72999954223633,thirdparty_stockanalysis,491181960.0,4.85,True,,0.0,yahoo_close
 2026-12-30,EEM,468450000.0,56.369998931884766,thirdparty_stockanalysis,491783039.0,4.98,True,,0.0,yahoo_close
-2026-12-31,EEM,468450000.0,56.41999816894531,thirdparty_stockanalysis,494056103.0,5.47,True,,0.0,yahoo_close
+2026-12-31,EEM,468450000.0,56.41999816894531,thirdparty_stockanalysis,492496548.0,5.13,True,,0.0,yahoo_close
 2026-09-10,EFA,736419206.9834257,107.70645,aum_implied,,,True,,,
 2026-09-11,EFA,751267820.2566718,105.57766,aum_implied,,,True,,,
 2026-09-14,EFA,744389782.6043296,106.55318,aum_implied,,,True,,,
@@ -318,7 +318,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,EFA,766200000.0,100.20999908447266,thirdparty_stockanalysis,749736904.0,2.15,True,,0.0,yahoo_close
 2026-12-29,EFA,766200000.0,99.9000015258789,thirdparty_stockanalysis,751433445.0,1.93,True,,0.0,yahoo_close
 2026-12-30,EFA,766200000.0,99.51000213623047,thirdparty_stockanalysis,753646897.0,1.64,True,,0.0,yahoo_close
-2026-12-31,EFA,766200000.0,99.08999633789062,thirdparty_stockanalysis,755556123.0,1.39,True,,0.0,yahoo_close
+2026-12-31,EFA,771000000.0,99.08999633789062,thirdparty_stockanalysis,759885239.0,1.44,True,,0.0,yahoo_close
 2026-09-10,EMB,158238418.06255436,94.26618,aum_implied,,,True,,,
 2026-09-11,EMB,158603387.20368454,94.04926,aum_implied,,,True,,,
 2026-09-14,EMB,159561288.4040321,93.48465,aum_implied,,,True,,,
@@ -395,7 +395,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,EMB,132100000.0,89.88999938964844,thirdparty_stockanalysis,149725126.0,13.34,True,,0.0,yahoo_close
 2026-12-29,EMB,130199999.99999999,89.69999694824219,thirdparty_stockanalysis,149662990.0,14.95,True,,0.0,yahoo_close
 2026-12-30,EMB,130199999.99999999,89.37999725341797,thirdparty_stockanalysis,149889400.0,15.12,True,,0.0,yahoo_close
-2026-12-31,EMB,130199999.99999999,88.62000274658203,thirdparty_stockanalysis,150001874.0,15.21,True,,0.0,yahoo_close
+2026-12-31,EMB,129699999.99999999,88.62000274658203,thirdparty_stockanalysis,150598695.0,16.11,True,,0.0,yahoo_close
 2026-09-10,EWJ,231908620.1621672,97.82867,aum_implied,,,True,,,
 2026-09-11,EWJ,234897742.3745477,96.58378,aum_implied,,,True,,,
 2026-09-14,EWJ,230750277.1772429,98.31976,aum_implied,,,True,,,
@@ -472,7 +472,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,EWJ,251550000.0,89.5,thirdparty_stockanalysis,259781788.0,3.27,True,,0.0,yahoo_close
 2026-12-29,EWJ,250950000.0,89.66000366210938,thirdparty_stockanalysis,260743787.0,3.9,True,,0.0,yahoo_close
 2026-12-30,EWJ,250950000.0,89.77999877929688,thirdparty_stockanalysis,260346139.0,3.74,True,,0.0,yahoo_close
-2026-12-31,EWJ,250950000.0,89.44999694824219,thirdparty_stockanalysis,259762050.0,3.51,True,,0.0,yahoo_close
+2026-12-31,EWJ,250950000.0,89.44999694824219,thirdparty_stockanalysis,262002716.0,4.4,True,,0.0,yahoo_close
 2026-09-10,FXI,120321968.62145534,35.16288,aum_implied,,,True,,,
 2026-09-11,FXI,122565543.02211928,34.51922,aum_implied,,,True,,,
 2026-09-14,FXI,122140165.77635203,34.63944,aum_implied,,,True,,,
@@ -549,7 +549,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,FXI,103050000.0,31.420000076293945,thirdparty_stockanalysis,114747227.0,11.35,True,,0.0,yahoo_close
 2026-12-29,FXI,103050000.0,31.209999084472656,thirdparty_stockanalysis,116159046.0,12.72,True,,0.0,yahoo_close
 2026-12-30,FXI,103050000.0,31.450000762939453,thirdparty_stockanalysis,116588982.0,13.14,True,,0.0,yahoo_close
-2026-12-31,FXI,103050000.0,31.780000686645508,thirdparty_stockanalysis,115713085.0,12.29,True,,0.0,yahoo_close
+2026-12-31,FXI,103050000.0,31.780000686645508,thirdparty_stockanalysis,114508753.0,11.12,True,,0.0,yahoo_close
 2026-08-04,GLD,260300000.0,389.6400146484375,,,,True,,,
 2026-08-06,GLD,260300000.0,398.4700012207031,,,,True,,,
 2026-08-10,GLD,260300000.0,402.5400085449219,yfinance,,,True,,,
@@ -646,6 +646,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,GLD,363700000.0,329.0199890136719,issuer_ssga_page,363276517.0,0.12,True,361800000.0,0.0,yahoo_close
 2026-12-29,GLD,363400000.0,324.239990234375,issuer_ssga_page,370378187.0,1.92,True,361800000.0,0.0,yahoo_close
 2026-12-30,GLD,363000000.0,322.2300109863281,issuer_ssga_page,372525095.0,2.62,True,361800000.0,0.0,yahoo_close
+2026-12-31,GLD,363000000.0,326.8800048828125,issuer_ssga_page,372744270.0,2.68,True,361800000.0,0.0,yahoo_close
 2026-09-10,HACK,27585966.256624337,110.1431,aum_implied,,,True,,,
 2026-09-11,HACK,27484406.074711826,110.5501,aum_implied,,,True,,,
 2026-09-14,HACK,27665438.732111588,109.8267,aum_implied,,,True,,,
@@ -717,7 +718,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,HACK,33250000.0,153.4199981689453,issuer_amplify,24724717.0,25.64,True,33250000.0,0.0,yahoo_close
 2026-12-29,HACK,33300000.0,156.25,issuer_amplify,24272933.0,27.11,True,33250000.0,0.0,yahoo_close
 2026-12-30,HACK,33300000.0,162.02999877929688,issuer_amplify,23419133.0,29.67,True,33299999.999999996,0.0,yahoo_close
-2026-12-31,HACK,33550000.0,161.8054,issuer_amplify,23419133.0,30.2,True,33299999.999999996,0.0,
+2026-12-31,HACK,33550000.0,160.0500030517578,issuer_amplify,23705405.0,29.34,True,33549999.999999996,0.0,yahoo_close
 2026-08-04,HYG,195600000.0,79.55000305175781,,,,True,,,
 2026-08-06,HYG,195600000.0,79.45999908447266,,,,True,,,
 2026-08-10,HYG,195600000.0,79.4800033569336,yfinance,,,True,,,
@@ -807,7 +808,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,HYG,253200000.0,76.29000091552734,thirdparty_stockanalysis,228389131.0,9.8,True,,0.0,yahoo_close
 2026-12-29,HYG,253200000.0,76.27999877929688,thirdparty_stockanalysis,228245016.0,9.86,True,,0.0,yahoo_close
 2026-12-30,HYG,251500000.0,76.08000183105469,thirdparty_stockanalysis,228285659.0,9.23,True,,0.0,yahoo_close
-2026-12-31,HYG,255400000.0,75.58000183105469,thirdparty_stockanalysis,228433727.0,10.56,True,,0.0,yahoo_close
+2026-12-31,HYG,253700000.0,75.58000183105469,thirdparty_stockanalysis,229240939.0,9.64,True,,0.0,yahoo_close
 2026-09-10,IAI,7291241.785649767,193.30196,aum_implied,,,True,,,
 2026-09-11,IAI,7430476.274728449,189.67981,aum_implied,,,True,,,
 2026-09-14,IAI,7396192.424143194,190.55904,aum_implied,,,True,,,
@@ -883,7 +884,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IAI,8250000.0,172.72999572753906,thirdparty_stockanalysis,7002138.0,15.13,True,,0.0,yahoo_close
 2026-12-29,IAI,8250000.0,172.00999450683594,thirdparty_stockanalysis,7037578.0,14.7,True,,0.0,yahoo_close
 2026-12-30,IAI,8250000.0,170.1699981689453,thirdparty_stockanalysis,7066546.0,14.34,True,,0.0,yahoo_close
-2026-12-31,IAI,8300000.000000001,168.8300018310547,thirdparty_stockanalysis,7140638.0,13.97,True,,0.0,yahoo_close
+2026-12-31,IAI,8300000.000000001,168.8300018310547,thirdparty_stockanalysis,7196663.0,13.29,True,,0.0,yahoo_close
 2026-08-04,IBB,69700000.0,190.1499938964844,,,,True,,,
 2026-08-06,IBB,69700000.0,192.97000122070312,,,,True,,,
 2026-08-10,IBB,69700000.0,200.0200042724609,yfinance,,,True,,,
@@ -972,7 +973,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IBB,54150000.0,220.67999267578125,thirdparty_stockanalysis,52434676.0,3.17,True,,0.0,yahoo_close
 2026-12-29,IBB,54150000.0,220.33999633789062,thirdparty_stockanalysis,52758195.0,2.57,True,,0.0,yahoo_close
 2026-12-30,IBB,54150000.0,218.22999572753906,thirdparty_stockanalysis,52857918.0,2.39,True,,0.0,yahoo_close
-2026-12-31,IBB,54150000.0,217.14999389648438,thirdparty_stockanalysis,53350594.0,1.48,True,,0.0,yahoo_close
+2026-12-31,IBB,54450000.0,217.14999389648438,thirdparty_stockanalysis,53620331.0,1.52,True,,0.0,yahoo_close
 2026-09-10,IGV,153181974.0736841,102.76354,aum_implied,,,True,,,
 2026-09-11,IGV,154537590.18688896,101.86209,aum_implied,,,True,,,
 2026-09-14,IGV,154978873.8142038,101.57205,aum_implied,,,True,,,
@@ -1048,7 +1049,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IGV,122950000.0,104.20999908447266,thirdparty_stockanalysis,114325056.0,7.02,True,,0.0,yahoo_close
 2026-12-29,IGV,122300000.0,104.66000366210938,thirdparty_stockanalysis,114957088.0,6.0,True,,0.0,yahoo_close
 2026-12-30,IGV,123550000.0,105.58999633789062,thirdparty_stockanalysis,114508601.0,7.32,True,,0.0,yahoo_close
-2026-12-31,IGV,123750000.0,104.72000122070312,thirdparty_stockanalysis,113480792.0,8.3,True,,0.0,yahoo_close
+2026-12-31,IGV,123750000.0,104.72000122070312,thirdparty_stockanalysis,114401926.0,7.55,True,,0.0,yahoo_close
 2026-09-10,IHI,67181113.0917994,51.70481,aum_implied,,,True,,,
 2026-09-11,IHI,68231677.60487351,50.90871,aum_implied,,,True,,,
 2026-09-14,IHI,68257594.96382153,50.88938,aum_implied,,,True,,,
@@ -1124,7 +1125,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IHI,72550000.0,57.369998931884766,thirdparty_stockanalysis,66837595.0,7.87,True,,0.0,yahoo_close
 2026-12-29,IHI,78600000.0,56.9900016784668,thirdparty_stockanalysis,67095966.0,14.64,True,,0.0,yahoo_close
 2026-12-30,IHI,78600000.0,57.08000183105469,thirdparty_stockanalysis,67520822.0,14.1,True,,0.0,yahoo_close
-2026-12-31,IHI,79050000.0,56.790000915527344,thirdparty_stockanalysis,67391839.0,14.75,True,,0.0,yahoo_close
+2026-12-31,IHI,79450000.0,56.790000915527344,thirdparty_stockanalysis,67717625.0,14.77,True,,0.0,yahoo_close
 2026-09-10,INDA,137310443.06238225,49.13913,aum_implied,,,True,,,
 2026-09-11,INDA,139108811.56493285,48.50387,aum_implied,,,True,,,
 2026-09-14,INDA,138636285.33780816,48.66919,aum_implied,,,True,,,
@@ -1201,7 +1202,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,INDA,147450000.0,51.7400016784668,thirdparty_stockanalysis,147011760.0,0.3,True,,0.0,yahoo_close
 2026-12-29,INDA,147450000.0,51.540000915527344,thirdparty_stockanalysis,147164634.0,0.19,True,,0.0,yahoo_close
 2026-12-30,INDA,147450000.0,51.130001068115234,thirdparty_stockanalysis,147786247.0,0.23,True,,0.0,yahoo_close
-2026-12-31,INDA,148650000.0,51.09000015258789,thirdparty_stockanalysis,149348317.0,0.47,True,,0.0,yahoo_close
+2026-12-31,INDA,148650000.0,51.09000015258789,thirdparty_stockanalysis,147990031.0,0.44,True,,0.0,yahoo_close
 2026-09-03,ITA,61037871.19867543,223.28171,aum_implied,,,True,,,
 2026-09-04,ITA,60414474.25208905,225.58568,aum_implied,,,True,,,
 2026-09-08,ITA,60414474.25208905,225.58568,aum_implied,,,True,,,
@@ -1281,7 +1282,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,ITA,162500000.0,75.5199966430664,thirdparty_stockanalysis,154159835.0,5.13,True,,0.0,yahoo_close
 2026-12-29,ITA,162350000.0,75.04000091552734,thirdparty_stockanalysis,154893021.0,4.59,True,,0.0,yahoo_close
 2026-12-30,ITA,162300000.0,74.83000183105469,thirdparty_stockanalysis,155895408.0,3.95,True,,0.0,yahoo_close
-2026-12-31,ITA,162400000.0,73.43000030517578,thirdparty_stockanalysis,156271918.0,3.77,True,,0.0,yahoo_close
+2026-12-31,ITA,162400000.0,73.43000030517578,thirdparty_stockanalysis,159218658.0,1.96,True,,0.0,yahoo_close
 2026-08-04,IWM,281049984.0,299.7699890136719,,,,True,,,
 2026-08-06,IWM,281049984.0,301.5599975585937,,,,True,,,
 2026-08-10,IWM,281049984.0,299.9800109863281,yfinance,,,True,,,
@@ -1380,7 +1381,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IWM,276800000.0,267.2099914550781,thirdparty_stockanalysis,283800520.0,2.53,True,,0.0,yahoo_close
 2026-12-29,IWM,276800000.0,266.5799865722656,thirdparty_stockanalysis,284761698.0,2.88,True,,0.0,yahoo_close
 2026-12-30,IWM,274650000.0,262.45001220703125,thirdparty_stockanalysis,285353647.0,3.9,True,,0.0,yahoo_close
-2026-12-31,IWM,272350000.0,259.94000244140625,thirdparty_stockanalysis,289775595.0,6.4,True,,0.0,yahoo_close
+2026-12-31,IWM,271350000.0,259.94000244140625,thirdparty_stockanalysis,292285608.0,7.72,True,,0.0,yahoo_close
 2026-09-10,IWO,39462741.46191025,376.91452,aum_implied,,,True,,,
 2026-09-11,IWO,40104023.61384644,370.88748,aum_implied,,,True,,,
 2026-09-14,IWO,40460778.85626967,367.61725,aum_implied,,,True,,,
@@ -1457,7 +1458,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,IWO,39600000.0,346.20001220703125,thirdparty_stockanalysis,39729792.0,0.33,True,,0.0,yahoo_close
 2026-12-29,IWO,39600000.0,344.82000732421875,thirdparty_stockanalysis,39944666.0,0.87,True,,0.0,yahoo_close
 2026-12-30,IWO,39600000.0,340.260009765625,thirdparty_stockanalysis,40074218.0,1.2,True,,0.0,yahoo_close
-2026-12-31,IWO,39500000.0,336.70001220703125,thirdparty_stockanalysis,40621029.0,2.84,True,,0.0,yahoo_close
+2026-12-31,IWO,39500000.0,336.70001220703125,thirdparty_stockanalysis,41015609.0,3.84,True,,0.0,yahoo_close
 2026-06-29,KBE,22302118.0,68.184741,issuer_spdr,,,True,,,
 2026-06-30,KBE,21702118.0,68.198551,issuer_spdr,,,True,,,
 2026-07-01,KBE,22102118.0,69.323942,issuer_spdr,,,True,,,
@@ -1586,7 +1587,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,KBE,23652118.0,57.528521,issuer_spdr,,,True,,0.0,
 2026-12-28,KBE,23552118.0,57.530098,issuer_spdr,,,True,,0.0,
 2026-12-29,KBE,23752118.0,57.217698,issuer_spdr,,,True,,0.0,
-2026-12-30,KBE,23852118.0,56.24465,issuer_spdr,24713764.0,3.61,True,,0.0,
+2026-12-30,KBE,23852118.0,56.24465,issuer_spdr,24779378.0,3.89,True,,0.0,
 2026-09-03,KMLM,13598801.845748188,30.34,aum_implied,,,True,,,
 2026-09-04,KMLM,13780482.56513026,29.94,aum_implied,,,True,,,
 2026-09-08,KMLM,13780482.56513026,29.94,aum_implied,,,True,,,
@@ -1663,6 +1664,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,KMLM,15950002.0,28.1200008392334,issuer_kraneshares,17177910.0,7.7,True,15950000.0,0.0,yahoo_close
 2026-12-29,KMLM,15950002.0,28.200000762939453,issuer_kraneshares,17129126.0,7.39,True,15950000.0,0.0,yahoo_close
 2026-12-30,KMLM,15950002.0,28.149999618530273,issuer_kraneshares,17190149.0,7.78,True,15950000.0,0.0,yahoo_close
+2026-12-31,KMLM,16000002.0,28.399999618530273,issuer_kraneshares,17032386.0,6.45,True,15950000.0,0.0,yahoo_close
 2026-06-29,KRE,62052585.0,74.769475,issuer_spdr,,,True,,,
 2026-06-30,KRE,63352585.0,74.822572,issuer_spdr,,,True,,,
 2026-07-01,KRE,67752585.0,76.167917,issuer_spdr,,,True,,,
@@ -1791,7 +1793,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,KRE,58852585.0,61.507114,issuer_spdr,,,True,,0.0,
 2026-12-28,KRE,60402585.0,61.456911,issuer_spdr,,,True,,0.0,
 2026-12-29,KRE,60252585.0,61.176233,issuer_spdr,,,True,,0.0,
-2026-12-30,KRE,58102585.0,60.110692,issuer_spdr,66755533.0,14.89,True,,0.0,
+2026-12-30,KRE,58102585.0,60.110692,issuer_spdr,66943967.0,15.22,True,,0.0,
 2026-09-10,LQD,303840489.3185353,105.45932,aum_implied,,,True,,,
 2026-09-11,LQD,304403434.36506337,105.26429,aum_implied,,,True,,,
 2026-09-14,LQD,307100151.6006239,104.33994,aum_implied,,,True,,,
@@ -1868,7 +1870,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,LQD,340300000.0,102.91999816894531,thirdparty_stockanalysis,325802179.0,4.26,True,,0.0,yahoo_close
 2026-12-29,LQD,342100000.0,102.77999877929688,thirdparty_stockanalysis,325961502.0,4.72,True,,0.0,yahoo_close
 2026-12-30,LQD,344500000.0,102.66999816894531,thirdparty_stockanalysis,326469873.0,5.23,True,,0.0,yahoo_close
-2026-12-31,LQD,344100000.0,101.56999969482422,thirdparty_stockanalysis,326613528.0,5.08,True,,0.0,yahoo_close
+2026-12-31,LQD,344000000.0,101.56999969482422,thirdparty_stockanalysis,330069693.0,4.05,True,,0.0,yahoo_close
 2026-06-29,MDY,39792160.0,698.01715,issuer_spdr,,,True,,,
 2026-06-30,MDY,39917160.0,702.778418,issuer_spdr,,,True,,,
 2026-07-01,MDY,39492160.0,696.844265,issuer_spdr,,,True,,,
@@ -1998,7 +2000,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,MDY,39167617.0,656.997597,issuer_spdr,,,True,,0.0,
 2026-12-29,MDY,39092617.0,653.36771,issuer_spdr,,,True,,0.0,
 2026-12-30,MDY,38967617.0,646.972992,issuer_spdr,,,True,,0.0,
-2026-12-31,MDY,39042617.0,642.050002,issuer_spdr,38555986.0,1.25,True,,0.0,
+2026-12-31,MDY,39042617.0,642.050002,issuer_spdr,38850834.0,0.49,True,,0.0,
 2026-09-10,OIH,4705884.022122139,428.53,aum_implied,,,True,,,
 2026-09-11,OIH,4798487.793270833,420.26,aum_implied,,,True,,,
 2026-09-14,OIH,4795292.909116849,420.54,aum_implied,,,True,,,
@@ -2075,7 +2077,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,OIH,4250000.0,353.42999267578125,thirdparty_stockanalysis,4487949.0,5.6,True,,0.0,yahoo_close
 2026-12-29,OIH,4250000.0,355.2699890136719,thirdparty_stockanalysis,4467768.0,5.12,True,,0.0,yahoo_close
 2026-12-30,OIH,4250000.0,348.8599853515625,thirdparty_stockanalysis,4447142.0,4.64,True,,0.0,yahoo_close
-2026-12-31,OIH,4250000.0,347.7099914550781,thirdparty_stockanalysis,4530422.0,6.6,True,,0.0,yahoo_close
+2026-12-31,OIH,4250000.0,347.7099914550781,thirdparty_stockanalysis,4545674.0,6.96,True,,0.0,yahoo_close
 2026-09-03,PAVE,248707121.0313076,54.3,aum_implied,,,True,,,
 2026-09-04,PAVE,244918329.19840407,55.14,aum_implied,,,True,,,
 2026-09-08,PAVE,244918329.19840407,55.14,aum_implied,,,True,,,
@@ -2156,7 +2158,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,PAVE,248000000.0,53.540000915527344,thirdparty_stockanalysis,245873246.0,0.86,True,,0.0,yahoo_close
 2026-12-29,PAVE,248000000.0,53.36000061035156,thirdparty_stockanalysis,245551602.0,0.99,True,,0.0,yahoo_close
 2026-12-30,PAVE,248000000.0,52.31999969482422,thirdparty_stockanalysis,246195732.0,0.73,True,,0.396,yahoo_close
-2026-12-31,PAVE,249970000.0,51.470001220703125,thirdparty_stockanalysis,251184596.0,0.49,True,,0.0,yahoo_close
+2026-12-31,PAVE,249970000.0,51.470001220703125,thirdparty_stockanalysis,255135267.0,2.07,True,,0.0,yahoo_close
 2026-09-10,PBJ,1953186.4864864864,47.36,aum_implied,,,True,,,
 2026-09-11,PBJ,1971082.7189431067,46.93,aum_implied,,,True,,,
 2026-09-14,PBJ,1966055.5154091392,47.05,aum_implied,,,True,,,
@@ -2233,7 +2235,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,PBJ,1850000.0,45.9900016784668,thirdparty_stockanalysis,1815821.0,1.85,True,,0.0,yahoo_close
 2026-12-29,PBJ,1850000.0,45.91999816894531,thirdparty_stockanalysis,1809501.0,2.19,True,,0.0,yahoo_close
 2026-12-30,PBJ,1850000.0,45.31999969482422,thirdparty_stockanalysis,1812261.0,2.04,True,,0.0,yahoo_close
-2026-12-31,PBJ,1870000.0,45.29999923706055,thirdparty_stockanalysis,1836264.0,1.8,True,,0.0,yahoo_close
+2026-12-31,PBJ,1870000.0,45.29999923706055,thirdparty_stockanalysis,1836670.0,1.78,True,,0.0,yahoo_close
 2026-09-03,PDBC,382682675.6302521,19.04,aum_implied,,,True,,,
 2026-09-04,PDBC,382682675.6302521,19.04,aum_implied,,,True,,,
 2026-09-08,PDBC,382682675.6302521,19.04,aum_implied,,,True,,,
@@ -2313,7 +2315,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,PDBC,393300000.0,10.670000076293945,thirdparty_stockanalysis,648111896.0,64.79,True,,0.0,yahoo_close
 2026-12-29,PDBC,401900000.0,10.539999961853027,thirdparty_stockanalysis,655414565.0,63.08,True,,0.0,yahoo_close
 2026-12-30,PDBC,401900000.0,10.4399995803833,thirdparty_stockanalysis,660375130.0,64.31,True,,0.0,yahoo_close
-2026-12-31,PDBC,401900000.0,10.699999809265137,thirdparty_stockanalysis,669881489.0,66.68,True,,0.0,yahoo_close
+2026-12-31,PDBC,402700000.0,10.699999809265137,thirdparty_stockanalysis,651134806.0,61.69,True,,0.0,yahoo_close
 2026-09-10,PPH,9354186.454183267,110.44,aum_implied,,,True,,,
 2026-09-11,PPH,9427599.48895784,109.58,aum_implied,,,True,,,
 2026-09-14,PPH,9438797.185929649,109.45,aum_implied,,,True,,,
@@ -2389,7 +2391,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,PPH,7340000.0,117.66000366210938,thirdparty_stockanalysis,7064311.0,3.76,True,,0.0,yahoo_close
 2026-12-29,PPH,7340000.0,117.0199966430664,thirdparty_stockanalysis,7075115.0,3.61,True,,0.468,yahoo_close
 2026-12-30,PPH,7340000.0,116.16999816894531,thirdparty_stockanalysis,7117444.0,3.03,True,,0.0,yahoo_close
-2026-12-31,PPH,7290000.0,115.69999694824219,thirdparty_stockanalysis,7167679.0,1.68,True,,0.0,yahoo_close
+2026-12-31,PPH,7340000.0,115.69999694824219,thirdparty_stockanalysis,7197416.0,1.94,True,,0.0,yahoo_close
 2026-08-04,QQQ,393100000.0,717.2999877929688,,,,True,,,
 2026-08-06,QQQ,393100000.0,723.030029296875,,,,True,,,
 2026-08-10,QQQ,393100000.0,720.8699951171875,yfinance,,,True,,,
@@ -2487,7 +2489,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,QQQ,693150000.0,678.6699829101562,thirdparty_stockanalysis,679339002.0,1.99,True,,0.0,yahoo_close
 2026-12-29,QQQ,693150000.0,674.719970703125,thirdparty_stockanalysis,681250490.0,1.72,True,,0.0,yahoo_close
 2026-12-30,QQQ,705000000.0,669.6300048828125,thirdparty_stockanalysis,685400393.0,2.78,True,,0.0,yahoo_close
-2026-12-31,QQQ,705000000.0,662.52001953125,thirdparty_stockanalysis,690393905.0,2.07,True,,0.0,yahoo_close
+2026-12-31,QQQ,708600000.0,662.52001953125,thirdparty_stockanalysis,697737745.0,1.53,True,,0.0,yahoo_close
 2026-08-04,RING,11500000.0,72.19000244140625,,,,True,,,
 2026-08-06,RING,11500000.0,78.0199966430664,,,,True,,,
 2026-08-10,RING,11500000.0,78.37999725341797,yfinance,,,True,,,
@@ -2586,7 +2588,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,RING,29600000.0,67.30000305175781,thirdparty_stockanalysis,29999558.0,1.35,True,,0.0,yahoo_close
 2026-12-29,RING,29600000.0,66.08999633789062,thirdparty_stockanalysis,30350769.0,2.54,True,,0.0,yahoo_close
 2026-12-30,RING,29600000.0,65.01000213623047,thirdparty_stockanalysis,30916040.0,4.45,True,,0.0,yahoo_close
-2026-12-31,RING,29600000.0,65.97000122070312,thirdparty_stockanalysis,31477535.0,6.34,True,,0.0,yahoo_close
+2026-12-31,RING,29600000.0,65.97000122070312,thirdparty_stockanalysis,31041271.0,4.87,True,,0.0,yahoo_close
 2026-09-03,SCHD,2992356862.970411,34.81,aum_implied,,,True,,,
 2026-09-04,SCHD,3228081611.034483,34.8,aum_implied,,,True,,,
 2026-09-08,SCHD,3228081611.034483,34.8,aum_implied,,,True,,,
@@ -2665,6 +2667,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,SCHD,3604750000.0,34.93000030517578,issuer_schwab,3532977587.0,1.99,True,,0.0,yahoo_close
 2026-12-29,SCHD,3609250000.0,34.970001220703125,issuer_schwab,3528935279.0,2.23,True,,0.0,yahoo_close
 2026-12-30,SCHD,3609600000.0,34.709999084472656,issuer_schwab,3554352560.0,1.53,True,,0.0,yahoo_close
+2026-12-31,SCHD,3614700000.0,34.52000045776367,issuer_schwab,3571846478.0,1.19,True,,0.0,yahoo_close
 2026-09-03,SGOV,995543428.8528838,100.39655,aum_implied,,,True,,,
 2026-09-04,SGOV,1054894875.2484156,100.46165,aum_implied,,,True,,,
 2026-09-08,SGOV,1054894875.2484156,100.46165,aum_implied,,,True,,,
@@ -2744,7 +2747,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,SGOV,1270000000.0,100.37000274658203,thirdparty_stockanalysis,1210120547.0,4.71,True,,0.0,yahoo_close
 2026-12-29,SGOV,1270000000.0,100.38999938964844,thirdparty_stockanalysis,1209972138.0,4.73,True,,0.0,yahoo_close
 2026-12-30,SGOV,1270000000.0,100.4000015258789,thirdparty_stockanalysis,1209821717.0,4.74,True,,0.0,yahoo_close
-2026-12-31,SGOV,1270000000.0,100.45999908447266,thirdparty_stockanalysis,1209664345.0,4.75,True,,0.0,yahoo_close
+2026-12-31,SGOV,1270000000.0,100.45999908447266,thirdparty_stockanalysis,1209113986.0,4.79,True,,0.0,yahoo_close
 2026-09-10,SKYY,21234581.61538944,159.59,aum_implied,,,True,,,
 2026-09-11,SKYY,21427928.42238381,158.15,aum_implied,,,True,,,
 2026-09-14,SKYY,21375216.85379084,158.54,aum_implied,,,True,,,
@@ -2821,7 +2824,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,SKYY,21250000.0,161.88999938964844,thirdparty_stockanalysis,19460511.0,8.42,True,,0.0,yahoo_close
 2026-12-29,SKYY,21250000.0,162.47999572753906,thirdparty_stockanalysis,19614283.0,7.7,True,,0.0,yahoo_close
 2026-12-30,SKYY,21250000.0,164.16000366210938,thirdparty_stockanalysis,19552724.0,7.99,True,,0.0,yahoo_close
-2026-12-31,SKYY,21100000.0,162.32000732421875,thirdparty_stockanalysis,19353826.0,8.28,True,,0.0,yahoo_close
+2026-12-31,SKYY,21450000.0,162.32000732421875,thirdparty_stockanalysis,19570789.0,8.76,True,,0.0,yahoo_close
 2026-08-04,SLV,341449984.0,53.84000015258789,,,,True,,,
 2026-08-06,SLV,341449984.0,55.84999847412109,,,,True,,,
 2026-08-10,SLV,341449984.0,59.40999984741211,yfinance,,,True,,,
@@ -2909,7 +2912,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,SLV,559050000.0,37.720001220703125,thirdparty_stockanalysis,574897798.0,2.83,True,,0.0,yahoo_close
 2026-12-29,SLV,559050000.0,37.08000183105469,thirdparty_stockanalysis,574929373.0,2.84,True,,0.0,yahoo_close
 2026-12-30,SLV,559050000.0,36.41999816894531,thirdparty_stockanalysis,575208732.0,2.89,True,,0.0,yahoo_close
-2026-12-31,SLV,560550000.0,38.029998779296875,thirdparty_stockanalysis,598091139.0,6.7,True,,0.0,yahoo_close
+2026-12-31,SLV,560550000.0,38.029998779296875,thirdparty_stockanalysis,581470351.0,3.73,True,,0.0,yahoo_close
 2026-08-04,SMH,11670900.0,575.7100219726562,,,,True,,,
 2026-08-06,SMH,11670900.0,571.47998046875,,,,True,,,
 2026-08-10,SMH,11670900.0,569.4099731445312,yfinance,,,True,,,
@@ -2997,7 +3000,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,SMH,131539999.99999999,451.8800048828125,thirdparty_stockanalysis,134051862.0,1.91,True,,0.0,yahoo_close
 2026-12-29,SMH,129889999.99999999,444.0299987792969,thirdparty_stockanalysis,133031577.0,2.42,True,,0.17,yahoo_close
 2026-12-30,SMH,129889999.99999999,437.1400146484375,thirdparty_stockanalysis,135352487.0,4.21,True,,0.0,yahoo_close
-2026-12-31,SMH,129740000.00000001,431.0400085449219,thirdparty_stockanalysis,137478637.0,5.96,True,,0.0,yahoo_close
+2026-12-31,SMH,132240000.00000001,431.0400085449219,thirdparty_stockanalysis,139465304.0,5.46,True,,0.0,yahoo_close
 2026-09-10,SOXX,79148079.86494575,528.2618,aum_implied,,,True,,,
 2026-09-11,SOXX,78601453.00685392,531.93555,aum_implied,,,True,,,
 2026-09-14,SOXX,79302838.91934255,527.2309,aum_implied,,,True,,,
@@ -3073,7 +3076,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,SOXX,274250000.0,142.61000061035156,thirdparty_stockanalysis,268354158.0,2.15,True,,0.0,yahoo_close
 2026-12-29,SOXX,268200000.0,139.97000122070312,thirdparty_stockanalysis,266327187.0,0.7,True,,0.0,yahoo_close
 2026-12-30,SOXX,266399999.99999997,137.82000732421875,thirdparty_stockanalysis,271756140.0,2.01,True,,0.0,yahoo_close
-2026-12-31,SOXX,262550000.0,135.6699981689453,thirdparty_stockanalysis,275937652.0,5.1,True,,0.0,yahoo_close
+2026-12-31,SOXX,261850000.00000003,135.6699981689453,thirdparty_stockanalysis,280299605.0,7.05,True,,0.0,yahoo_close
 2026-07-06,SPY,1044532116.0,751.046506,issuer_spdr,,,True,,,
 2026-07-07,SPY,1043282116.0,747.704983,issuer_spdr,,,True,,,
 2026-07-08,SPY,1045182116.0,745.599893,issuer_spdr,,,True,,,
@@ -3198,7 +3201,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,SPY,1068032116.0,739.846794,issuer_spdr,,,True,,0.0,
 2026-12-28,SPY,1068432116.0,738.691111,issuer_spdr,,,True,,0.0,
 2026-12-29,SPY,1070232116.0,736.154584,issuer_spdr,,,True,,0.0,
-2026-12-30,SPY,1067582116.0,729.98479,issuer_spdr,1073453553.0,0.55,True,,0.0,
+2026-12-30,SPY,1067582116.0,729.98479,issuer_spdr,1083078463.0,1.45,True,,0.0,
 2026-09-10,TIP,140289381.61978105,106.99372,aum_implied,,,True,,,
 2026-09-11,TIP,140576476.65595788,106.77521,aum_implied,,,True,,,
 2026-09-14,TIP,141833562.54934263,105.82885,aum_implied,,,True,,,
@@ -3275,7 +3278,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,TIP,134300000.0,104.19000244140625,thirdparty_stockanalysis,137443163.0,2.34,True,,0.0,yahoo_close
 2026-12-29,TIP,134300000.0,104.04000091552734,thirdparty_stockanalysis,137298161.0,2.23,True,,0.0,yahoo_close
 2026-12-30,TIP,134300000.0,103.97000122070312,thirdparty_stockanalysis,137481372.0,2.37,True,,0.0,yahoo_close
-2026-12-31,TIP,134300000.0,103.45999908447266,thirdparty_stockanalysis,137607024.0,2.46,True,,0.0,yahoo_close
+2026-12-31,TIP,134000000.0,103.45999908447266,thirdparty_stockanalysis,138337701.0,3.24,True,,0.0,yahoo_close
 2026-08-04,TLT,109700000.0,83.0,,,,True,,,
 2026-08-06,TLT,109700000.0,82.76000213623047,,,,True,,,
 2026-08-10,TLT,109700000.0,82.05999755859375,yfinance,,,True,,,
@@ -3373,7 +3376,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,TLT,656700000.0,79.66999816894531,thirdparty_stockanalysis,616260546.0,6.16,True,,0.0,yahoo_close
 2026-12-29,TLT,656700000.0,79.44999694824219,thirdparty_stockanalysis,615859236.0,6.22,True,,0.0,yahoo_close
 2026-12-30,TLT,657200000.0,79.16999816894531,thirdparty_stockanalysis,617806375.0,5.99,True,,0.0,yahoo_close
-2026-12-31,TLT,657700000.0,77.79000091552734,thirdparty_stockanalysis,619835078.0,5.76,True,,0.0,yahoo_close
+2026-12-31,TLT,657700000.0,77.79000091552734,thirdparty_stockanalysis,630461474.0,4.14,True,,0.0,yahoo_close
 2026-09-03,USFR,372380859.95554143,50.384,aum_implied,,,True,,,
 2026-09-04,USFR,372306966.067389,50.394,aum_implied,,,True,,,
 2026-09-08,USFR,372306966.067389,50.394,aum_implied,,,True,,,
@@ -3452,7 +3455,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,USFR,463510000.0,50.349998474121094,thirdparty_stockanalysis,444265699.0,4.15,True,,0.175,yahoo_close
 2026-12-29,USFR,467130000.0,50.349998474121094,thirdparty_stockanalysis,445598135.0,4.61,True,,0.0,yahoo_close
 2026-12-30,USFR,467130000.0,50.36000061035156,thirdparty_stockanalysis,445553886.0,4.62,True,,0.0,yahoo_close
-2026-12-31,USFR,466210000.0,50.380001068115234,thirdparty_stockanalysis,445491953.0,4.44,True,,0.0,yahoo_close
+2026-12-31,USFR,468760000.0,50.380001068115234,thirdparty_stockanalysis,445438882.0,4.98,True,,0.0,yahoo_close
 2026-09-10,USO,13096788.965745764,144.858,aum_implied,,,True,,,
 2026-09-11,USO,12002344.929681716,158.067,aum_implied,,,True,,,
 2026-09-14,USO,12309085.020242916,154.128,aum_implied,,,True,,,
@@ -3529,7 +3532,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,USO,13220000.0,135.5,thirdparty_stockanalysis,14066384.0,6.4,True,,0.0,yahoo_close
 2026-12-29,USO,13220000.0,133.1300048828125,thirdparty_stockanalysis,14244694.0,7.75,True,,0.0,yahoo_close
 2026-12-30,USO,13220000.0,130.30999755859375,thirdparty_stockanalysis,14416873.0,9.05,True,,0.0,yahoo_close
-2026-12-31,USO,13220000.0,136.25,thirdparty_stockanalysis,14900776.0,12.71,True,,0.0,yahoo_close
+2026-12-31,USO,13220000.0,136.25,thirdparty_stockanalysis,14068648.0,6.42,True,,0.0,yahoo_close
 2026-09-03,VGT,1422034087.2135,119.11,aum_implied,,,True,,,
 2026-09-04,VGT,1396820716.8728352,121.26,aum_implied,,,True,,,
 2026-09-08,VGT,1407316286.194953,121.26,aum_implied,,,True,,,
@@ -3609,7 +3612,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-28,VGT,1260000000.0,108.72000122070312,thirdparty_stockanalysis,1403978673.0,11.43,True,,0.0,yahoo_close
 2026-12-29,VGT,1260000000.0,108.1500015258789,thirdparty_stockanalysis,1406044297.0,11.59,True,,0.0,yahoo_close
 2026-12-30,VGT,1260000000.0,107.5,thirdparty_stockanalysis,1414237118.0,12.24,True,,0.0,yahoo_close
-2026-12-31,VGT,1260000000.0,106.06999969482422,thirdparty_stockanalysis,1421996812.0,12.86,True,,0.0,yahoo_close
+2026-12-31,VGT,1260000000.0,106.06999969482422,thirdparty_stockanalysis,1440483441.0,14.32,True,,0.0,yahoo_close
 2026-06-29,XBI,69100000.0,158.315057,issuer_spdr,,,True,,,
 2026-06-30,XBI,67850000.0,158.215003,issuer_spdr,,,True,,,
 2026-07-01,XBI,67600000.0,156.499873,issuer_spdr,,,True,,,
@@ -3738,7 +3741,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XBI,68675000.0,157.15265,issuer_spdr,,,True,,0.0,
 2026-12-28,XBI,68350000.0,155.361218,issuer_spdr,,,True,,0.0,
 2026-12-29,XBI,68000000.0,154.726348,issuer_spdr,,,True,,0.0,
-2026-12-30,XBI,68025000.0,152.770295,issuer_spdr,71114472.0,4.54,True,,0.0,
+2026-12-30,XBI,68025000.0,152.770295,issuer_spdr,71424931.0,5.0,True,,0.0,
 2026-06-29,XHB,14050016.0,115.385411,issuer_spdr,,,True,,,
 2026-06-30,XHB,14100016.0,115.606592,issuer_spdr,,,True,,,
 2026-07-01,XHB,16850016.0,112.487186,issuer_spdr,,,True,,,
@@ -3867,7 +3870,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XHB,16400016.0,95.800125,issuer_spdr,,,True,,0.0,
 2026-12-28,XHB,17500016.0,95.764043,issuer_spdr,,,True,,0.0,
 2026-12-29,XHB,17600016.0,95.238893,issuer_spdr,,,True,,0.0,
-2026-12-30,XHB,17400016.0,93.556547,issuer_spdr,16527426.0,5.01,True,,0.0,
+2026-12-30,XHB,17400016.0,93.556547,issuer_spdr,16797728.0,3.46,True,,0.0,
 2026-06-29,XLB,161647450.0,50.663908,issuer_spdr,,,True,,,
 2026-06-30,XLB,160547450.0,50.863537,issuer_spdr,,,True,,,
 2026-07-01,XLB,160697450.0,51.00467,issuer_spdr,,,True,,,
@@ -3996,7 +3999,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLB,155997450.0,49.698501,issuer_spdr,,,True,,0.0,
 2026-12-28,XLB,155997450.0,49.879562,issuer_spdr,,,True,,0.0,
 2026-12-29,XLB,155997450.0,49.988746,issuer_spdr,,,True,,0.0,
-2026-12-30,XLB,157647450.0,49.156523,issuer_spdr,162713651.0,3.21,True,,0.0,
+2026-12-30,XLB,157647450.0,49.156523,issuer_spdr,163440007.0,3.67,True,,0.0,
 2026-06-29,XLC,208200000.0,107.909844,issuer_spdr,,,True,,,
 2026-06-30,XLC,207650000.0,107.21033,issuer_spdr,,,True,,,
 2026-07-01,XLC,212200000.0,109.720754,issuer_spdr,,,True,,,
@@ -4125,7 +4128,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLC,207100000.0,117.942053,issuer_spdr,,,True,,0.0,
 2026-12-28,XLC,207300000.0,116.964853,issuer_spdr,,,True,,0.0,
 2026-12-29,XLC,208800000.0,115.979074,issuer_spdr,,,True,,0.0,
-2026-12-30,XLC,209950000.0,114.536837,issuer_spdr,196493624.0,6.41,True,,0.0,
+2026-12-30,XLC,209950000.0,114.536837,issuer_spdr,197508976.0,5.93,True,,0.0,
 2026-06-29,XLE,672798400.0,53.571111,issuer_spdr,,,True,,,
 2026-06-30,XLE,671748400.0,53.176667,issuer_spdr,,,True,,,
 2026-07-01,XLE,671298400.0,52.816962,issuer_spdr,,,True,,,
@@ -4254,7 +4257,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLE,624998400.0,62.043256,issuer_spdr,,,True,,0.0,
 2026-12-28,XLE,624698400.0,62.318397,issuer_spdr,,,True,,0.0,
 2026-12-29,XLE,625098400.0,63.120093,issuer_spdr,,,True,,0.0,
-2026-12-30,XLE,622098400.0,62.681745,issuer_spdr,625279484.0,0.51,True,,0.0,
+2026-12-30,XLE,622098400.0,62.681745,issuer_spdr,624076170.0,0.32,True,,0.0,
 2026-06-29,XLF,952595427.0,53.710503,issuer_spdr,,,True,,,
 2026-06-30,XLF,957545427.0,53.630691,issuer_spdr,,,True,,,
 2026-07-01,XLF,963795427.0,54.774505,issuer_spdr,,,True,,,
@@ -4383,7 +4386,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLF,882245427.0,56.051088,issuer_spdr,,,True,,0.0,
 2026-12-28,XLF,882195427.0,56.000576,issuer_spdr,,,True,,0.0,
 2026-12-29,XLF,883495427.0,55.948153,issuer_spdr,,,True,,0.0,
-2026-12-30,XLF,889195427.0,55.456768,issuer_spdr,966829442.0,8.73,True,,0.0,
+2026-12-30,XLF,889195427.0,55.456768,issuer_spdr,976214924.0,9.79,True,,0.0,
 2026-06-29,XLI,180376000.0,182.810672,issuer_spdr,,,True,,,
 2026-06-30,XLI,183276000.0,185.315534,issuer_spdr,,,True,,,
 2026-07-01,XLI,182576000.0,183.356659,issuer_spdr,,,True,,,
@@ -4512,7 +4515,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLI,179276000.0,169.615277,issuer_spdr,,,True,,0.0,
 2026-12-28,XLI,179076000.0,169.667226,issuer_spdr,,,True,,0.0,
 2026-12-29,XLI,179076000.0,169.105681,issuer_spdr,,,True,,0.0,
-2026-12-30,XLI,178826000.0,167.940069,issuer_spdr,180768959.0,1.09,True,,0.0,
+2026-12-30,XLI,178826000.0,167.940069,issuer_spdr,183455499.0,2.59,True,,0.0,
 2026-06-29,XLK,650511794.0,185.497299,issuer_spdr,,,True,,,
 2026-06-30,XLK,650361794.0,190.528682,issuer_spdr,,,True,,,
 2026-07-01,XLK,649311794.0,185.54904,issuer_spdr,,,True,,,
@@ -4641,7 +4644,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLK,687761794.0,167.496508,issuer_spdr,,,True,,0.0,
 2026-12-28,XLK,688061794.0,167.363485,issuer_spdr,,,True,,0.0,
 2026-12-29,XLK,687661794.0,166.302572,issuer_spdr,,,True,,0.0,
-2026-12-30,XLK,687811794.0,165.307433,issuer_spdr,665733916.0,3.21,True,,0.0,
+2026-12-30,XLK,687811794.0,165.307433,issuer_spdr,674784232.0,1.89,True,,0.0,
 2026-06-29,XLP,165121809.0,84.38478,issuer_spdr,,,True,,,
 2026-06-30,XLP,164221809.0,83.114986,issuer_spdr,,,True,,,
 2026-07-01,XLP,163971809.0,83.298115,issuer_spdr,,,True,,,
@@ -4770,7 +4773,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLP,175121809.0,88.975907,issuer_spdr,,,True,,0.0,
 2026-12-28,XLP,174921809.0,89.264491,issuer_spdr,,,True,,0.0,
 2026-12-29,XLP,173971809.0,89.209746,issuer_spdr,,,True,,0.0,
-2026-12-30,XLP,175971809.0,88.121329,issuer_spdr,182322412.0,3.61,True,,0.0,
+2026-12-30,XLP,175971809.0,88.121329,issuer_spdr,182831644.0,3.9,True,,0.0,
 2026-06-29,XLRE,183600000.0,44.928829,issuer_spdr,,,True,,,
 2026-06-30,XLRE,184050000.0,44.022572,issuer_spdr,,,True,,,
 2026-07-01,XLRE,185500000.0,44.16252,issuer_spdr,,,True,,,
@@ -4899,7 +4902,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLRE,195750000.0,45.180557,issuer_spdr,,,True,,0.0,
 2026-12-28,XLRE,195750000.0,45.176156,issuer_spdr,,,True,,0.0,
 2026-12-29,XLRE,195950000.0,44.867516,issuer_spdr,,,True,,0.0,
-2026-12-30,XLRE,195700000.0,44.289226,issuer_spdr,186289219.0,4.81,True,,0.0,
+2026-12-30,XLRE,195700000.0,44.289226,issuer_spdr,188859614.0,3.5,True,,0.0,
 2026-06-29,XLU,514998320.0,46.027254,issuer_spdr,,,True,,,
 2026-06-30,XLU,509698320.0,45.343326,issuer_spdr,,,True,,,
 2026-07-01,XLU,511748320.0,44.752358,issuer_spdr,,,True,,,
@@ -5028,7 +5031,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLU,529848320.0,43.700958,issuer_spdr,,,True,,0.0,
 2026-12-28,XLU,530198320.0,43.636089,issuer_spdr,,,True,,0.0,
 2026-12-29,XLU,532498320.0,43.608906,issuer_spdr,,,True,,0.0,
-2026-12-30,XLU,533998320.0,43.020607,issuer_spdr,540865751.0,1.29,True,,0.0,
+2026-12-30,XLU,533998320.0,43.020607,issuer_spdr,545952222.0,2.24,True,,0.0,
 2026-06-29,XLV,254665324.0,160.810602,issuer_spdr,,,True,,,
 2026-06-30,XLV,255765324.0,158.735142,issuer_spdr,,,True,,,
 2026-07-01,XLV,256415324.0,159.564652,issuer_spdr,,,True,,,
@@ -5157,7 +5160,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLV,261115324.0,181.436435,issuer_spdr,,,True,,0.0,
 2026-12-28,XLV,261115324.0,181.352458,issuer_spdr,,,True,,0.0,
 2026-12-29,XLV,259865324.0,181.687879,issuer_spdr,,,True,,0.0,
-2026-12-30,XLV,259815324.0,180.661977,issuer_spdr,262127214.0,0.89,True,,0.0,
+2026-12-30,XLV,259815324.0,180.661977,issuer_spdr,263431614.0,1.39,True,,0.0,
 2026-06-29,XLY,190806504.0,117.122437,issuer_spdr,,,True,,,
 2026-06-30,XLY,192606504.0,117.303596,issuer_spdr,,,True,,,
 2026-07-01,XLY,193106504.0,118.045424,issuer_spdr,,,True,,,
@@ -5286,7 +5289,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XLY,196456504.0,119.058853,issuer_spdr,,,True,,0.0,
 2026-12-28,XLY,196256504.0,118.552668,issuer_spdr,,,True,,0.0,
 2026-12-29,XLY,195956504.0,118.457198,issuer_spdr,,,True,,0.0,
-2026-12-30,XLY,196206504.0,117.751759,issuer_spdr,195980426.0,0.12,True,,0.0,
+2026-12-30,XLY,196206504.0,117.751759,issuer_spdr,197401039.0,0.61,True,,0.0,
 2026-06-29,XOP,19300000.0,155.299873,issuer_spdr,,,True,,,
 2026-06-30,XOP,18900000.0,154.206699,issuer_spdr,,,True,,,
 2026-07-01,XOP,19400000.0,153.752832,issuer_spdr,,,True,,,
@@ -5415,7 +5418,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XOP,18600000.0,164.951546,issuer_spdr,,,True,,0.0,
 2026-12-28,XOP,18700000.0,164.464088,issuer_spdr,,,True,,0.0,
 2026-12-29,XOP,18000000.0,167.023901,issuer_spdr,,,True,,0.0,
-2026-12-30,XOP,17350000.0,164.877496,issuer_spdr,21649772.0,24.78,True,,0.0,
+2026-12-30,XOP,17350000.0,164.877496,issuer_spdr,21517048.0,24.02,True,,0.0,
 2026-06-29,XRT,3850226.0,87.981873,issuer_spdr,,,True,,,
 2026-06-30,XRT,4350226.0,87.667867,issuer_spdr,,,True,,,
 2026-07-01,XRT,4600226.0,87.784534,issuer_spdr,,,True,,,
@@ -5544,7 +5547,7 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XRT,6650226.0,84.892112,issuer_spdr,,,True,,0.0,
 2026-12-28,XRT,6550226.0,85.054616,issuer_spdr,,,True,,0.0,
 2026-12-29,XRT,6650226.0,84.986761,issuer_spdr,,,True,,0.0,
-2026-12-30,XRT,6500226.0,83.346713,issuer_spdr,11506025.0,77.01,True,,0.0,
+2026-12-30,XRT,6500226.0,83.346713,issuer_spdr,11585136.0,78.23,True,,0.0,
 2026-06-29,XTN,3160000.0,115.7896,issuer_spdr,,,True,,,
 2026-06-30,XTN,3180000.0,115.517069,issuer_spdr,,,True,,,
 2026-07-01,XTN,3250000.0,116.046734,issuer_spdr,,,True,,,
@@ -5673,4 +5676,4 @@ date,ticker,shares_outstanding,price,shares_source,aum_implied_shares,cross_chec
 2026-12-24,XTN,2330000.0,99.454077,issuer_spdr,,,True,,0.0,
 2026-12-28,XTN,2350000.0,99.504506,issuer_spdr,,,True,,0.0,
 2026-12-29,XTN,2380000.0,98.816374,issuer_spdr,,,True,,0.0,
-2026-12-30,XTN,2390000.0,98.409273,issuer_spdr,2198015.0,8.03,True,,0.0,
+2026-12-30,XTN,2390000.0,98.409273,issuer_spdr,2229887.0,6.7,True,,0.0,
